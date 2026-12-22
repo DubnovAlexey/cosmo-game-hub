@@ -50,7 +50,7 @@ export const TrickArea: React.FC<TrickAreaProps> = ({ deal, positionOf, dealerPo
                 // [EN] No trick yet: the talon rests in the middle, clear of the hint line above it.
                 // [RU] Взятки ещё нет: прикуп лежит по центру и не закрывает строку подсказки над ним.
                 <div className={`${styles.trickSlot} ${styles.slotTalonRest}`}>
-                    <div className={styles.talon} aria-label={talonOpen ? t.table.talonOpen : t.table.talonClosed}>
+                    <div className={styles.talon} role="group" aria-label={talonOpen ? t.table.talonOpen : t.table.talonClosed}>
                         {deal.talon.map(card => <PlayingCard key={card} card={talonOpen ? card : null} />)}
                     </div>
                 </div>

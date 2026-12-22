@@ -1,6 +1,6 @@
 // [EN] Import React and the useState hook for managing local form state
 // [RU] Импортируем React и хук useState для управления локальным состоянием формы
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 
 // [EN] Import our CSS module for themed styling
 // [RU] Импортируем наш CSS-модуль для тематической стилизации
@@ -21,6 +21,11 @@ export const GameSetupModal: React.FC<GameSetupModalProps> = ({ onStart }) => {
     // [RU] Локальное состояние для выбранного цвета (по умолчанию: белый)
     const [color, setColor] = useState<'w' | 'b'>('w');
 
+    // [EN] Ids tie each <label> to its <select>, so a screen reader names the list and a click on the word opens it
+    // [RU] id связывают каждую <label> с её <select>: диктор называет список, щелчок по слову открывает его
+    const colorId = useId();
+    const timeId = useId();
+
     // [EN] Handle form submission to pass data back to the parent component
     // [RU] Обработка отправки формы для передачи данных обратно в родительский компонент
     const handleStart = () => {
@@ -38,8 +43,9 @@ export const GameSetupModal: React.FC<GameSetupModalProps> = ({ onStart }) => {
                     {/* [EN] Color Selection */}
                     {/* [RU] Выбор цвета */}
                     <div className={styles['settings-row']}>
-                        <label>Play As</label>
+                        <label htmlFor={colorId}>Play As</label>
                         <select
+                            id={colorId}
                             className={styles['ai-select']}
                             value={color}
                             onChange={(e) => setColor(e.target.value as 'w' | 'b')}
@@ -52,8 +58,9 @@ export const GameSetupModal: React.FC<GameSetupModalProps> = ({ onStart }) => {
                     {/* [EN] Time Selection */}
                     {/* [RU] Выбор времени */}
                     <div className={styles['settings-row']}>
-                        <label>Time Control</label>
+                        <label htmlFor={timeId}>Time Control</label>
                         <select
+                            id={timeId}
                             className={styles['ai-select']}
                             value={time}
                             onChange={(e) => setTime(Number(e.target.value))}

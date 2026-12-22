@@ -27,7 +27,12 @@ export const ScoreStrip: React.FC<ScoreStripProps> = ({ history, balance, names,
         .map((name, seat) => t.sheet.stripPlayer(name, bandTotal(history.pool[seat]), poolTarget, bandTotal(history.mountain[seat]), signed(balance[seat])))
         .join('; ');
     return (
-        <button type="button" className={styles.strip} onClick={onOpen} aria-label={t.sheet.strip(spoken)}>
+        // [EN] The spoken score is hidden text inside the button, not aria-label: the button's name is its own content
+        //      (WCAG 2.5.3 "label in name"), while the chips stay a picture for sighted players.
+        // [RU] Счёт для диктора — скрытый текст внутри кнопки, а не aria-label: имя кнопки — её собственное содержимое
+        //      (WCAG 2.5.3 «надпись в имени»), а фишки остаются картинкой для зрячих.
+        <button type="button" className={styles.strip} onClick={onOpen}>
+            <span className="sr-only">{t.sheet.strip(spoken)}</span>
             {names.map((name, seat) => (
                 // [EN] Keyed by the deal number, so the flash replays after every deal. [RU] Ключ — номер раздачи: вспышка повторяется после каждой.
                 <span key={`${name}-${history.lastDeal}`} className={`${styles.chip} ${playerChanged(history, seat) ? styles.chipFresh : ''}`} aria-hidden="true">

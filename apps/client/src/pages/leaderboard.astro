@@ -12,7 +12,7 @@ import { leaderboardData } from '@shell/data/mockLeaderboard';
 
     <div class="container mx-auto px-6 py-12">
 
-        <h1 class="text-4xl font-bold text-blue-400 mb-4 text-center">
+        <h1 id="leaders-heading" class="text-4xl font-bold text-blue-400 mb-4 text-center">
             <span data-i18n="leaders.title">Top players</span>
             <span class="align-middle ms-2 text-xs font-bold uppercase tracking-wider bg-gray-700 text-gray-300 border border-gray-600 px-3 py-1 rounded-full" data-i18n="leaders.demo">Demo</span>
         </h1>
@@ -23,7 +23,9 @@ import { leaderboardData } from '@shell/data/mockLeaderboard';
             Sample data for now: real rankings will appear once player accounts and saved games arrive.
         </p>
 
-        <div class="overflow-x-auto bg-gray-800 rounded-xl shadow-lg border border-gray-700">
+        <!-- [EN] On a narrow screen the table scrolls sideways: tabindex lets the keyboard reach it and scroll with the arrows -->
+        <!-- [RU] На узком экране таблица листается вбок: tabindex пускает к ней клавиатуру, листать — стрелками -->
+        <div class="overflow-x-auto bg-gray-800 rounded-xl shadow-lg border border-gray-700" tabindex="0" role="region" aria-labelledby="leaders-heading">
 
             <table class="w-full text-start border-collapse">
 

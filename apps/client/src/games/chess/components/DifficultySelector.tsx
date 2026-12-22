@@ -1,6 +1,6 @@
 // [EN] Import React hooks and our custom sound utility
 // [RU] Импортируем хуки React и нашу кастомную утилиту для звука
-import React, { useRef } from 'react';
+import React, { useId, useRef } from 'react';
 import { playSnapSound } from '../assets/chessSounds';
 
 // [EN] Update interface to support numeric levels 1-10 for the Goldfish engines
@@ -14,6 +14,10 @@ export const DifficultySelector: React.FC<DifficultySelectorProps> = ({ currentD
     // [EN] useRef to track the previous integer value without causing re-renders
     // [RU] useRef для отслеживания предыдущего целого значения без вызова повторных рендеров
     const prevValueRef = useRef<number>(currentDifficulty);
+
+    // [EN] The slider's name is the "Engine Level" caption: a <label> instead of a heading gives it a name for screen readers
+    // [RU] Имя ползунка — подпись «Engine Level»: <label> вместо заголовка даёт ему имя для диктора
+    const sliderId = useId();
 
     // [EN] Handler for slider movement
     // [RU] Обработчик движения ползунка
@@ -34,9 +38,9 @@ export const DifficultySelector: React.FC<DifficultySelectorProps> = ({ currentD
     return (
         <div className="flex flex-col gap-3">
             <div className="flex justify-between items-center">
-                <h3 className="text-slate-400 text-sm uppercase tracking-wider font-semibold">
+                <label htmlFor={sliderId} className="text-slate-400 text-sm uppercase tracking-wider font-semibold">
                     Engine Level
-                </h3>
+                </label>
                 {/* [EN] Display current level dynamically */}
                 {/* [RU] Динамически отображаем текущий уровень */}
                 <span className="text-amber-500 font-bold font-mono bg-slate-900 px-2 py-1 rounded border border-slate-700 shadow-inner">
@@ -47,6 +51,7 @@ export const DifficultySelector: React.FC<DifficultySelectorProps> = ({ currentD
             {/* [EN] Range slider input with min 1 and max 10 */}
             {/* [RU] Инпут в виде ползунка с минимумом 1 и максимумом 10 */}
             <input
+                id={sliderId}
                 type="range"
                 min="1"
                 max="10"

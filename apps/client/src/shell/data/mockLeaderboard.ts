@@ -39,13 +39,13 @@ export const leaderboardData: LeaderboardEntry[] = [
         username: "SnakeCharmer",
         score: "6,120",
         game: "Cosmo Snake",
-        rankColor: "text-gray-500" // Standard (Стандартный)
+        rankColor: "text-slate-400" // Standard: readable on every row, apart from silver (Стандартный: читается на любой строке, отличим от серебра)
     },
     {
         rank: 5,
         username: "PokerFace",
         score: "5,400",
         game: "Poker",
-        rankColor: "text-gray-500" // Standard (Стандартный)
+        rankColor: "text-slate-400" // Standard: readable on every row, apart from silver (Стандартный: читается на любой строке, отличим от серебра)
     }
 ];
