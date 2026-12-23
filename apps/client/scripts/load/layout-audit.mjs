@@ -7,7 +7,7 @@
 //        3. On the poker oval no seat lies on the board, the pot, a bet or another seat.
 //      Text inside playing cards is skipped here (fanned cards overlap on purpose); the poker check covers the
 //      board cards themselves. Needs the production build served (see run-all.mjs). Usage:
-//        node apps/client/scripts/load/layout-audit.mjs [--game poker|preferans|cards|battleship|checkers|all]
+//        node apps/client/scripts/load/layout-audit.mjs [--game poker|preferans|cards|battleship|checkers|rent|all]
 //            [--screens 393x852,1366x768] [--players 2,3,4,5,6] [--languages ru,he] [--shots <folder>] [--hands 2]
 //            [--to-the-end]
 //      The sea battle is looked at in its menu, while the fleet is set out (a ship in hand, a wrong press), in the
@@ -26,7 +26,8 @@
 //      Морской бой осматривается в меню, при расстановке флота (корабль «в руке», ошибочное нажатие), в бою и в
 //      меню, открытом поверх боя; с --to-the-end бой доводится до последнего выстрела и осматривается итог
 //      (около минуты на экран). Шашки осматриваются в меню, на доске, с выбранной шашкой, после шести ходов (с ходом
-//      партии) и в меню поверх партии; с --to-the-end партия сдаётся и осматривается экран конца.
+//      партии) и в меню поверх партии; с --to-the-end партия сдаётся и осматривается экран конца. «Кровная рента» —
+//      в меню, на поле, с открытой карточкой клетки, с правилами, после десяти решений (с ходом партии) и на экране конца.
 import fs from 'node:fs';
 import path from 'node:path';
 import { BASE, launch, open, sleep } from './cdp.mjs';
@@ -513,6 +514,71 @@ async function checkers(page, touch, where, language) {
     await look('menu over the game', 'menu-game');
 }
 
+// ===== Blood Rent / Кровная рента =====
+async function rent(page, touch, where, language) {
+    // [EN] As in the other games nothing is found by its words: the buttons by their place and by data-choice.
+    // [RU] Как и в других играх, ничто не ищется по словам: кнопки — по месту и по data-choice.
+    const room = '#rent-room';
+    const look = async (what, name) => {
+        // [EN] An open window darkens the table on purpose, so only the topmost window is checked then.
+        // [RU] Открытое окно нарочно затемняет стол, поэтому тогда проверяется только верхнее окно.
+        await page.evaluate(`(() => { document.querySelectorAll('[data-audited]').forEach(el => el.removeAttribute('data-audited')); ([...document.querySelectorAll('${room} [role=dialog]')].pop() ?? document.querySelector('${room}'))?.setAttribute('data-audited', ''); return true; })()`);
+        note(`${where} rent ${what}`, await page.evaluate(`${TEXT_AUDIT}('[data-audited]')`));
+        if (name) await shot(page, `rent-${where}-${language}-${name}`);
+    };
+    const has = selector => page.evaluate(`!!document.querySelector(${JSON.stringify(`${room} ${selector}`)})`);
+    if (language !== 'ru') await setLanguage(page, language);
+    await look('menu', 'menu');
+    // The rules: the second button of the menu, then the last button of the window puts them away.
+    await tap(page, touch, `() => [...document.querySelectorAll('${room} [role=dialog] [class*="_menuActions_"] button')].pop()`);
+    await sleep(300);
+    await look('rules', 'rules');
+    await tap(page, touch, `() => [...document.querySelectorAll('${room} [role=dialog]')].pop()?.querySelector('button')`);
+    await sleep(200);
+    // Five opponents: the fullest table.
+    await tap(page, touch, `() => document.querySelectorAll('${room} [role=dialog] [role=group]')[1]?.querySelectorAll('button[aria-pressed]')[4]`);
+    await tap(page, touch, `() => document.querySelector('${room} [role=dialog] [class*="_menuActions_"] button')`);
+    await sleep(700);
+    if (!(await has('[data-square]'))) { note(`${where} rent board`, ['the game did not begin']); return; }
+    await page.evaluate(`window.scrollTo(0, 0)`);
+    await look('board', 'board');
+    await tap(page, touch, `() => document.querySelector('${room} [class*="_trayHead_"] button')`);
+    const ready = `[...document.querySelectorAll('${room} [class*="_tray_"] [data-choice^="{"]:not(:disabled)')]`;
+    const press = async index => {
+        for (let waited = 0; waited < 30000 && !(await page.evaluate(`${ready}.length > 0`)); waited += 150) await sleep(150);
+        await tap(page, touch, `() => { const all = ${ready}; return all[${index} % all.length]; }`);
+        await sleep(120);
+    };
+    for (let decision = 0; decision < 10 && !(await has('[class*="_result_"]')); decision += 1) {
+        await press(0);
+        if (decision % 3 === 0) await look('decision');
+    }
+    await look('ten decisions', 'play');
+    for (const square of [1, 5, 16]) {
+        await tap(page, touch, `() => document.querySelector('${room} [data-square="${square}"]')`);
+        await sleep(250);
+        await look('deed', square === 1 ? 'deed' : null);
+        await tap(page, touch, `() => [...document.querySelectorAll('${room} [role=dialog] button')].pop()`);
+        await sleep(120);
+    }
+    await page.evaluate(`window.scrollTo(0, document.body.scrollHeight)`);
+    await sleep(150);
+    await look('the course of the game');
+    // [EN] The end is reached by giving up in two presses. [RU] Конец достигается сдачей в два нажатия.
+    const giveUp = `() => document.querySelector('${room} [class*="_course_"] [class*="_choices_"] button')`;
+    await tap(page, touch, giveUp);
+    await sleep(200);
+    await look('giving up asked');
+    await tap(page, touch, giveUp);
+    await sleep(900);
+    // [EN] The finale plays over the whole screen; a tap sends it away. [RU] Финал идёт поверх всего экрана; касание его убирает.
+    await page.evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+    await tap(page, touch, `() => document.body`);
+    await sleep(1400);
+    await page.evaluate(`window.scrollTo(0, 0)`);
+    await look('result', 'result');
+}
+
 const page = await launch();
 const errors = [];
 page.on('Runtime.exceptionThrown', event => errors.push(event.exceptionDetails?.exception?.description ?? 'exception'));
@@ -546,6 +612,11 @@ try {
                 await page.evaluate(`(() => { try { sessionStorage.removeItem('seeded'); } catch {} return true; })()`).catch(() => {});
                 await open(page, `${BASE}/games/checkers/`, 2200);
                 await checkers(page, touch, where, language);
+            }
+            if (GAME === 'all' || GAME === 'rent') {
+                await page.evaluate(`(() => { try { sessionStorage.removeItem('seeded'); } catch {} return true; })()`).catch(() => {});
+                await open(page, `${BASE}/games/rent/`, 2200);
+                await rent(page, touch, where, language);
             }
         }
         process.stdout.write(`${where} `);

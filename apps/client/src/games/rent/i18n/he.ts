@@ -1,0 +1,281 @@
+// [EN] FILE: games/rent/i18n/he.ts — «Blood Rent» in Hebrew: the page turns right to left, the board keeps its ring
+//      clockwise. A number with a sign is wrapped in invisible marks (LRI … PDI), so «+150» does not become «150+».
+//      The numbers of the rules come from engine/rules.ts.
+// [RU] ФАЙЛ: «Кровная рента» на иврите: страница идёт справа налево, кольцо поля остаётся по часовой. Число со знаком
+//      обёрнуто невидимыми метками (LRI … PDI), чтобы «+150» не превратилось в «150+». Числа правил берутся из
+//      engine/rules.ts.
+import {
+  ALIMONY_BUYOUT, ALIMONY_SHARE, COURT_FLESH, COURT_SHARE, CRUISER_FIND, CRUISER_WOUND, DEFAULT_OPTIONS, FLESH_PRICE, FLESH_STEP, HEAL,
+  INFECTION_CURE, INFECTION_PER_CARD, INFECTION_PER_ROUND, INFECTION_PER_SECTOR, OWN_LAB_FEE, QUARANTINE_BAIL, QUARANTINE_FLESH, RADIATION,
+  RANSOM, REVIVED_BIO, START_PLASMA, TAKEOVER_FACTOR, TELEPORT_PRICE,
+} from '../engine/rules.ts';
+import type { RentTexts, Who } from './types.ts';
+
+const percent = (share: number): number => Math.round(share * 100);
+/** [EN] A piece of the line that reads left to right. [RU] Кусок строки, который читается слева направо. */
+const ltr = (text: string): string => `\u2066${text}\u2069`;
+const plus = (value: number | string): string => ltr(`+${value}`);
+const minus = (value: number | string): string => ltr(`−${value}`);
+const name = (who: Who): string => (who.you ? 'אתם' : who.name);
+/** [EN] «to the baron»: the article melts into the preposition (הברון → לברון). [RU] «барону»: артикль сливается с предлогом (הברון → לברון). */
+const to = (who: Who): string => (who.you ? 'לכם' : `ל${who.name.replace(/^ה(?=[^ ]{3,} )/, '')}`);
+/** [EN] The verb by the player: he, she, several (and you). [RU] Глагол по игроку: он, она, несколько (и вы). */
+const v = (who: Who, he: string, she: string, many: string): string => (who.you || who.plural ? many : who.female ? she : he);
+/** [EN] The past tense: «you» has a form of its own (קניתם). [RU] Прошедшее время: у «вы» своя форма (קניתם). */
+const did = (who: Who, you: string, he: string, she: string, many: string): string => (who.you ? you : v(who, he, she, many));
+const modules = (count: number): string => (count === 1 ? 'מודול אחד' : `${count} מודולים`);
+const FREE = { double: 'בזכות דאבל', credits: 'בערבות', capsule: 'תמורת קפסולה', flesh: 'תמורת נתח בשר', card: 'עם אישור', served: 'בתום המאסר' } as const;
+
+const he: RentTexts = {
+  language: 'he',
+  gameTitle: 'שכר דירה בדם',
+  tagline: 'נדל״ן בתחנה מתה · משלמים בקרדיטים כל עוד יש, ואחר כך בעצמכם',
+  squares: {
+    rustyBuoy: 'המצוף החלוד', watchProbe: 'גשוש השמירה', orionGate: 'שער אוריון', freezeBlock: 'אגף הכפור', podGallery: 'גלריית הקפסולות',
+    iceCell: 'צינוק הקרח', ghostShip: 'ספינת הרפאים', brokenCruiser: 'האונייה השבורה', blackBox: 'הקופסה השחורה', cassiopeiaGate: 'שער קסיופיאה',
+    plasmaFurnace: 'כבשן הפלזמה', reactorHall: 'אולם הכור', coolingTower: 'מגדל הקירור', incubator: 'האינקובטור', sporeGarden: 'גן הנבגים',
+    parasiteHive: 'קן הטפילים', nebulaCasino: 'קזינו ערפל', airlockBar: 'בר המנעל', holoTheatre: 'ההולותאטרון', lyraGate: 'שער ליירה',
+    admiralBridge: 'גשר האדמירל', flagshipThrone: 'כס הדגל',
+  },
+  tales: {
+    rustyBuoy: 'ארבעים שנה הוא משדר קריאת מצוקה. השכנים מתלוננים על הרעש.',
+    watchProbe: 'עוקב אחרי כולם. את הדוחות הוא שולח למנהל שמת ב־2231 ועדיין עונה.',
+    orionGate: 'הכניסה בתשלום, היציאה בתשלום, הביתור תוך כדי קפיצה על חשבון הבית.',
+    freezeBlock: 'הקפיאו את האסירים לחמש שנים. המפתח לתרמוסטט אבד בשישית.',
+    podGallery: 'מיטב אנשי התחנה מתחת לזכוכית. שניים עדיין ממצמצים.',
+    iceCell: 'מינוס ארבעים, נוף לקיר. הדייר הקודם לא עזב בשלמותו.',
+    ghostShip: 'הצוות נעלם, ארוחת הערב על השולחן. גם אותה מישהו כבר גמר.',
+    brokenCruiser: 'שתי כנפיים, שלושה חצאים ויד מנומסת אחת שעדיין מחזיקה את הדלת.',
+    blackBox: 'מילותיו האחרונות של הקברניט: ״אל תקנו את זה״. מאז המחיר רק עלה.',
+    cassiopeiaGate: 'הקפיצה נמשכת שנייה. העור מדביק אתכם אחרי שתיים.',
+    plasmaFurnace: 'מחמם את כל המגזר. לא מקובל לשאול מה שורפים שם.',
+    reactorHall: 'האולם זוהר מעצמו, וגם הדיירים. חוסכים בחשמל.',
+    coolingTower: 'המים אדומים מאז אותו יום שלישי. מפקח שלישי בודק אם אלה מים.',
+    incubator: 'כאן תמיד מצפים למישהו. בדרך כלל עם בשר טחון.',
+    sporeGarden: 'נשמו עמוק יותר. גם הגן רוצה להכיר אתכם.',
+    parasiteHive: 'אין חדרים פנויים, אבל תמיד יימצא מקום בפנים. בתוככם.',
+    nebulaCasino: 'הרולטה הוגנת: כולם מפסידים. מקבלים הימורים בכליות.',
+    airlockBar: 'קוקטייל הבית מוגש כשהמנעל פתוח. מעטים מגיעים לתחתית הכוס.',
+    holoTheatre: 'הצגה אחת, אולם מלא לנצח: הלהקה מתה, ואת הקהל לא משחררים.',
+    lyraGate: 'יש מוזיקה בזמן שמרכיבים אתכם מחדש. חלקים עודפים מוחזרים בשקית.',
+    admiralBridge: 'האדמירל עדיין מפקד. הראש בכספת, הפקודות יוצאות בזמן.',
+    flagshipThrone: 'מי שיושב, שולט. את השליטים הקודמים איש לא ניקה מהמושב.',
+  },
+  sectors: {
+    scrapyard: 'מגרש הגרוטאות', cryoprison: 'כלא הקפאה', wrecks: 'בית הקברות לספינות', plasma: 'מפעל הפלזמה', biolab: 'המעבדות הביולוגיות',
+    pleasure: 'רובע התענוגות', flagship: 'ספינת הדגל',
+  },
+  corners: { airlock: 'מנעל ההישרדות', quarantine: 'הסגר', market: 'השוק השחור', court: 'בית דין האינקוויזיציה' },
+  special: { cruiser: 'הסיירת הנטושה', spaceport: 'נמל התהום', oxygenTax: 'מס אוויר' },
+  about: {
+    airlock: `בכל מעבר: ${plus(DEFAULT_OPTIONS.salary)} קרדיטים של משכורת ו־${minus(`${RADIATION}%`)} בשר מהקרינה.`,
+    quarantine: 'הגעתם ברגל, אתם מבקרים. הביאו אתכם, אתם מאושפזים.',
+    market: 'כאן מוכרים קפסולות פלזמה. גם קונים פלזמה. וגם אתכם, בחלקים.',
+    court: `האינקוויזיציה לוקחת ${percent(COURT_SHARE)}% מההון שלכם או ${COURT_FLESH}% מהבשר. עוד לא היו זיכויים.`,
+    cruiser: `משהו שורט שם מבפנים. קובייה 4 עד 6: ${CRUISER_FIND} קפסולות פלזמה. קובייה 1 עד 3: ${minus(`${CRUISER_WOUND}%`)} בשר.`,
+    spaceport: `קפיצה לכל משבצת תמורת ${TELEPORT_PRICE} קרדיטים. על מעבר בטיסה לא משלמים משכורת.`,
+    oxygenTax: 'נשמתם. כולם ראו.',
+    chance: 'קחו קלף. הדם על הגב טרי, זה תקין.',
+    infection: `קחו קלף. התחנה נדבקת בעוד ${INFECTION_PER_CARD}%, ואתם לפי המזל.`,
+  },
+  decks: { chance: 'סיכוי עקוב מדם', infection: 'הדבקה' },
+  cards: {
+    chance: {
+      toAirlock: { title: 'פינוי', text: 'אזעקה. כולם רצים למנעל, אתם רצים מהר יותר. קדימה, אל מנעל ההישרדות.' },
+      detained: { title: 'בדיקה של מישהו אחר', text: 'במבחנה שלכם נמצא DNA זר. וגם אצבע זרה. להסגר.' },
+      pass: { title: 'אישור מזויף', text: 'כתוב ״בריא״. החותמת אמיתית, הרופא לא. שמרו אותו: הוא פותח את ההסגר.' },
+      back3: { title: 'משהו זז', text: 'משהו זז שם מקדימה. אתם מעמידים פנים ששכחתם מגהץ דולק. שלוש משבצות אחורה.' },
+      nearestGate: { title: 'קפיצה על הדרך', text: 'אל השער הקרוב. אם הוא של אחר, משלמים כפול: המטען שלכם חי מדי.' },
+      toThrone: { title: 'הזמנה לכס', text: 'כס הדגל התפנה. הסיבה מחוקה בהזמנה.' },
+      toGhostShip: { title: 'מחכים לכם לארוחה', text: 'בספינת הרפאים ערכו שולחן. יש צלחת אחת יותר ממספר האורחים. טוסו.' },
+      casinoWin: { title: 'מזל של אחר', text: 'המהמר לידכם נפל מת. הזכייה שלו, 50 קרדיטים, מתגלגלת אליכם.' },
+      salvage: { title: 'מציאה בקיר', text: `בקיר יש קפסולת פלזמה ויד שמחזיקה בה. היד הרפתה. ${plus(1)} קפסולה.` },
+      toast: { title: 'סעודת אבלים', text: 'אתם אוספים כסף להלוויה. של מי, לא אמרתם. כל אחד נותן לכם 20.' },
+    },
+    infection: {
+      decontamination: { title: 'חיטוי', text: 'צוות הלהביורים גובה לפי יחידה: 25 על כל מודול, 100 על מצודה. דיירים בחינם.' },
+      medbay: { title: 'חשבון מהמרפאה', text: 'ריפאו אתכם מהבריאות. שלמו 50.' },
+      quarantineFine: { title: 'שיעול בלי מסכה', text: 'קנס של 15. הריאה שהשתעלתם תוחזר בהצגת קבלה.' },
+      vaccinePatent: { title: 'פטנט על החיסון', text: `הנבדק שרד ואפילו הודה. ${plus(100)} קרדיטים, הדבקת התחנה ${minus(`${INFECTION_CURE}%`)}.` },
+      insurance: { title: 'תשלום מהביטוח', text: 'חברת הביטוח הכירה בכם כמתים חלקית. על החלק הזה: 40 קרדיטים.' },
+      carrier: { title: 'חולה אפס', text: 'כולם זוכרים מי התעטש ראשון. שלמו 25 לכל אחד.' },
+      outbreak: { title: 'התפרצות', text: 'יש לכם פריחה. היא מצטרפת למילים. להסגר, לפני שיקראו עד הסוף.' },
+      antidote: { title: 'נסיוב', text: 'אמפולה בלי תווית, אבל עם ריח של תקווה. שמרו אותה: היא פותחת את ההסגר.' },
+      flare: { title: 'העור עוזב', text: `לא כולו. אבל הוא ארז ברצינות. ${minus('10%')} בשר.` },
+      mutation: { title: 'רגליים חדשות', text: 'הן שלכם, אבל הולכות אחורה. שתי משבצות אחורה.' },
+    },
+  },
+  resources: {
+    credits: 'קרדיטים', plasma: 'קפסולות פלזמה', bio: 'בשר', infection: 'הדבקת התחנה',
+    infectionHint: 'ב־100% התחנה קורסת והעשיר ביותר מנצח.',
+  },
+  header: { language: 'שפה', savedAt: time => `נשמר ב־${time}`, menu: 'תפריט המשחק', rules: 'חוקים' },
+  setup: {
+    title: 'משחק חדש',
+    intro: 'התחנה מתה, שכר הדירה חי. קנו מגזרים, בנו, הדביקו וגבו חובות עד שהכול יקרוס.',
+    hero: 'אתם משחקים בתור',
+    anotherHero: 'גיבור אחר',
+    players: 'יריבים ליד השולחן',
+    another: 'חבורה אחרת',
+    auction: 'מכירות פומביות',
+    auctionHint: 'לא קנו את המשבצת במקום? היא עוברת למכירה פומבית.',
+    takeover: 'פשיטות',
+    takeoverHint: `חסר לכם נכס אחד למגזר שלם? עמדו עליו וקחו אותו בפי ${TAKEOVER_FACTOR} מהמחיר.`,
+    on: 'יש', off: 'אין',
+    length: 'כמה משחקים',
+    lengths: { short: '20 סבבים', long: '40 סבבים', collapse: 'עד הקריסה' },
+    lengthHints: {
+      short: 'משחק קצר. בסוף מנצח העשיר ביותר.',
+      long: 'מספיק זמן לבנות מצודה ולאבד אותה.',
+      collapse: 'עד שהתחנה תקרוס או שיישאר רק אחד חופשי. זה לוקח זמן.',
+    },
+    start: 'לחתום על החוזה בדם',
+    continue: 'להמשיך את המשחק',
+    savedLine: when => `יש משחק שנקטע: ${when}.`,
+    close: 'חזרה לשולחן',
+  },
+  table: {
+    board: 'הלוח: תחנה מתה', you: 'אתם', players: 'ליד השולחן',
+    yourTurn: 'התור שלכם', theirTurn: who => `התור של ${who.name}`,
+    round: (round, limit) => (limit > 0 ? `סבב ${round} מתוך ${limit}` : `סבב ${round}`),
+    dice: (a, b) => `קוביות: ${a} ו־${b}`,
+    free: 'למכירה', yours: 'שלכם', owner: 'בעלים', price: 'מחיר', rentTable: 'שכר דירה',
+    rentBare: 'משבצת ריקה', rentWhole: 'מגזר שלם', rentGates: count => `שערים אצל הבעלים: ${count}`,
+    modules, modulePrice: 'מחיר מודול', citadel: 'מצודה',
+    pawned: 'ממושכן: אין שכר דירה', infected: 'נגוע', infectedRent: value => `האורח משלם בבשר: ${value}%`,
+    corpse: master => (master.you ? 'גווייה חייבת שלכם' : `גווייה חייבת. הבעלים: ${master.name}`),
+    quarantined: 'בהסגר', bankrupt: 'מחוץ למשחק', liens: names => `מזונות על טיפול: ${names}`,
+    passes: count => `אישורי יציאה מהסגר: ${count}`, here: names => `כאן: ${names}`,
+    holdings: 'הנכסים שלכם', noHoldings: 'בינתיים כלום. כאן אפילו הקברים בשכירות.',
+    holdingsHint: 'השלימו מגזר שלם ותוכלו לבנות ולהדביק.', notYourTurn: 'מנהלים נכסים בתור שלכם.',
+    faster: 'מהר יותר', calmer: 'רגוע יותר', resign: 'להיכנע', resignSure: 'באמת להיכנע?', cancel: 'ממשיכים לשחק', back: 'התחרטנו', close: 'סגירה',
+  },
+  actions: {
+    roll: 'להטיל קוביות', rollDouble: 'להטיל לדאבל', buy: price => `לקנות ב־${price}`, decline: 'לא לקנות', declineAuction: 'למכירה פומבית',
+    bid: amount => `להציע ${amount}`, pass: 'פס', takeover: price => `פשיטה ב־${price}`, skip: 'להמשיך הלאה',
+    healOwn: fee => `טיפול ב־${fee}`, healAlimony: 'טיפול בהקפה', leaveCredits: amount => `ערבות ${amount}`, leaveCapsule: 'לתת קפסולה',
+    leaveFlesh: value => `לתת ${value}% בשר`, leaveCard: 'להציג אישור',
+    sellFlesh: (value, amount) => `למכור ${value}% בשר ב־${amount}`, buyPlasma: amount => `לקנות קפסולה ב־${amount}`,
+    sellPlasma: amount => `למכור קפסולה ב־${amount}`, leaveMarket: 'לעזוב את השוק', risk: 'לעלות על הסיירת', walkBy: 'לא להתערב',
+    teleport: price => `לקפוץ ב־${price}`, stay: 'להישאר', flyHere: price => `לטוס לכאן ב־${price}`,
+    courtCredits: amount => `לשלם ${amount}`, courtFlesh: value => `לתת ${value}% בשר`,
+    build: price => `מודול ב־${price}`, citadel: price => `מצודה: ${price} וקפסולה`, sell: price => `למכור מודול ב־${price}`,
+    pawn: price => `למשכן ב־${price}`, redeem: price => `לפדות ב־${price}`, infect: 'להדביק את המגזר: קפסולה',
+    buyout: (owner, price) => `לסיים את המזונות ${to(owner)}: ${price}`, ransom: price => `לפדות את עצמכם ב־${price}`,
+    pay: amount => `לשלם ${amount}`, fallCorpse: master => `להפוך לגווייה חייבת של ${master.name}`, bankrupt: 'לפשוט רגל', end: 'לסיים את התור',
+  },
+  prompts: {
+    roll: 'הקוביות אצלכם.', again: 'דאבל! עוד הטלה.',
+    corpse: master => `אתם גווייה חייבת. כל ההכנסות שלכם הולכות ${to(master)}.`,
+    buy: (square, price, rent) => `״${square}״ בלי בעלים. המחיר ${price}, אורח משלם ${rent}.`,
+    buyShort: missing => `חסרים ${missing}. אפשר למשכן משהו שלכם.`,
+    buyCorpse: 'גוויות לא קונות. המשבצת עוברת למכירה פומבית.',
+    auction: (square, price) => `במכירה פומבית: ״${square}״, מחיר רגיל ${price}.`,
+    auctionBid: (bid, leader) => (!leader ? 'עוד אין הצעות.' : leader.you ? `ההצעה שלכם: ${bid}.` : `ההצעה ${bid}: ${leader.name}.`),
+    auctionWait: who => `${who.name} ${v(who, 'חושב', 'חושבת', 'חושבים')}…`,
+    takeover: (square, owner, sector) => `״${square}״ הוא כל מה שחסר לכם למגזר: ${sector}. הבעלים: ${owner.name}. בכוח, אבל עם קבלה?`,
+    labOwn: value => `המעבדה שלכם. יתפרו לכם בחזרה ${value}% בשר.`,
+    lab: (owner, value) => `המעבדה של ${owner.name}. תקבלו בחזרה ${value}% בשר, ועשירית מכל ההכנסות שלכם תלך לשם.`,
+    market: 'השוק השחור. איברים טובים, כמעט לא בשימוש.',
+    cruiser: (capsules, value) => `הסיירת ריקה. כמעט. חצי חצי: ${capsules} קפסולות פלזמה או ${minus(`${value}%`)} בשר.`,
+    spaceport: 'נמל התהום. כרטיס לכיוון אחד, ואת הכיוון בוחרים אתם.',
+    teleportPick: 'בחרו משבצת על הלוח.',
+    court: 'בית דין האינקוויזיציה. האשמה הוכחה, נשאר לבחור במה משלמים.',
+    quarantine: attempt => `הסגר, ניסיון ${attempt} מתוך 3. דאבל משחרר. אחרי השלישי: ${QUARANTINE_BAIL} קרדיטים והחוצה.`,
+    debt: (amount, whom) => (whom ? `אתם חייבים ${amount}. הנושה: ${whom.name}.` : `אתם חייבים לתחנה ${amount}.`),
+    debtShort: missing => `חסרים ${missing}. משכנו נכסים, מכרו מודולים, פלזמה או נתח מעצמכם.`,
+    debtLost: 'כבר אי אפשר לאסוף כל כך הרבה, גם לא בחלקים.',
+    end: 'אפשר לבנות, למשכן, להדביק. או לשחרר את התור.',
+  },
+  log: {
+    title: 'מהלך המשחק', empty: 'עוד אף אחד לא מת.',
+    roll: (who, a, b) => `${name(who)}: ${a} ו־${b}${a === b ? ', דאבל' : ''}`,
+    salary: (who, amount, value) => `${name(who)}: דרך המנעל, ${plus(amount)}, קרינה ${minus(`${value}%`)}`,
+    buy: (who, square, price) => `${name(who)} ${did(who, 'קניתם', 'קנה', 'קנתה', 'קנו')} את ״${square}״ ב־${price}`,
+    auction: (who, square, price) => `${name(who)} ${did(who, 'זכיתם', 'זכה', 'זכתה', 'זכו')} ב״${square}״ במכירה פומבית: ${price}`,
+    noBids: square => `אף אחד לא רוצה את ״${square}״, גם לא בחינם`,
+    takeover: (who, owner, square, price) => `פשיטה! ${name(who)} ${did(who, 'לקחתם', 'לקח', 'לקחה', 'לקחו')} את ״${square}״. הבעלים הקודמים: ${name(owner)}, פיצוי ${price}`,
+    rent: (who, owner, square, amount) => `${name(who)} ${v(who, 'משלם', 'משלמת', 'משלמים')} ${to(owner)} ${amount} על ״${square}״`,
+    fleshRent: (who, owner, square, value) => `${name(who)} ${v(who, 'נותן', 'נותנת', 'נותנים')} ${to(owner)} ${value}% בשר על ״${square}״`,
+    due: (who, amount) => `${name(who)}: מס אוויר, ${amount}`,
+    card: (who, deck, title) => `${name(who)}: ${deck}, ״${title}״`,
+    quarantine: who => `${name(who)}: להסגר`,
+    free: (who, how) => `${name(who)}: יציאה מההסגר ${FREE[how]}`,
+    heal: (who, square) => `${name(who)}: כמה תפרים ב״${square}״`,
+    soldFlesh: (who, amount) => `${name(who)} ${did(who, 'מכרתם', 'מכר', 'מכרה', 'מכרו')} נתח בשר ב־${amount}`,
+    boughtPlasma: (who, amount) => `${name(who)} ${did(who, 'קניתם', 'קנה', 'קנתה', 'קנו')} קפסולה ב־${amount}`,
+    soldPlasma: (who, amount) => `${name(who)} ${did(who, 'מכרתם', 'מכר', 'מכרה', 'מכרו')} קפסולה ב־${amount}`,
+    cruiser: (who, lucky) => (lucky
+      ? `${name(who)} ${did(who, 'הוצאתם', 'הוציא', 'הוציאה', 'הוציאו')} מהסיירת ${CRUISER_FIND} קפסולות פלזמה`
+      : `${name(who)} ${did(who, 'יצאתם', 'יצא', 'יצאה', 'יצאו')} מהסיירת לא בשלמות: ${minus(`${CRUISER_WOUND}%`)}`),
+    teleport: (who, square) => `${name(who)}: קפיצה אל ״${square}״`,
+    courtCredits: (who, amount) => `${name(who)}: בית הדין לקח ${amount} קרדיטים`,
+    courtFlesh: (who, value) => `${name(who)}: בית הדין לקח ${value}% בשר`,
+    infect: (who, sector) => `${name(who)} ${did(who, 'הדבקתם', 'הדביק', 'הדביקה', 'הדביקו')} מגזר: ${sector}`,
+    build: (who, square, count) => `${name(who)}: ״${square}״, ${modules(count)}`,
+    citadel: (who, square) => `${name(who)} ${did(who, 'הקמתם', 'הקים', 'הקימה', 'הקימו')} מצודה: ״${square}״`,
+    sell: (who, square) => `${name(who)} ${did(who, 'מכרתם', 'מכר', 'מכרה', 'מכרו')} מודול: ״${square}״`,
+    pawn: (who, square) => `${name(who)} ${did(who, 'משכנתם', 'משכן', 'משכנה', 'משכנו')} את ״${square}״`,
+    redeem: (who, square) => `${name(who)} ${did(who, 'פדיתם', 'פדה', 'פדתה', 'פדו')} את ״${square}״`,
+    corpse: (who, master) => `${name(who)} עכשיו גווייה חייבת. הבעלים: ${name(master)}`,
+    ransom: who => `${name(who)} ${did(who, 'פדיתם את עצמכם ושוב נושמים', 'פדה את עצמו ושוב נושם', 'פדתה את עצמה ושוב נושמת', 'פדו את עצמם ושוב נושמים')}`,
+    buyout: (who, owner) => `${name(who)} כבר לא ${v(who, 'משלם', 'משלמת', 'משלמים')} מזונות ${to(owner)}`,
+    bankrupt: who => `${name(who)}: פשיטת רגל. את הרכוש כבר מחלקים`,
+    collapse: 'התחנה קרסה. הניצולים סופרים כסף',
+  },
+  result: {
+    won: 'התחנה שלכם. גם מה שנשאר ממנה.',
+    lost: who => `${who.name} ${v(who, 'ניצח', 'ניצחה', 'ניצחו')}. אתם עוד חייבים על הניקיון.`,
+    fallen: 'פשטתם רגל. ממשיכים לחלק בלעדיכם, אבל מחלקים אתכם.',
+    resigned: 'נכנעתם. האינקוויזיציה מעריכה צניעות.',
+    collapse: 'התחנה קרסה, העשיר ביותר ניצח.',
+    byRounds: 'הסבבים נגמרו, העשיר ביותר ניצח.',
+    lastFree: 'רק אחד נשאר חופשי.',
+    ranking: 'כמה שווה כל אחד',
+    again: 'עוד משחק',
+  },
+  manners: { greed: 'חמדנות', building: 'בנייה', caution: 'זהירות', low: 'מעט', middle: 'במידה', high: 'בלי גבול' },
+  hero: { about: who => `על הדמות: ${who}`, close: 'סגירה', dweller: 'דייר המאורה', guest: 'אורח מהחלל' },
+  rules: {
+    title: 'חוקי ״שכר דירה בדם״',
+    sections: [
+      { title: 'בקצרה', lines: [
+        'הטילו קוביות, לכו לאורך הטבעת, קנו משבצות פנויות. מי שנעמד על משבצת שלכם, משלם.',
+        'מנצח השחקן החופשי האחרון. אם נגמרו הסבבים או שהתחנה קרסה, מנצח העשיר ביותר: סופרים קרדיטים, פלזמה, נכסים ומבנים.',
+      ] },
+      { title: 'שלושה ארנקים', lines: [
+        `קרדיטים: ${DEFAULT_OPTIONS.startCash} בהתחלה, ${plus(DEFAULT_OPTIONS.salary)} על כל מעבר במנעל.`,
+        `קפסולות פלזמה: ${START_PLASMA} בהתחלה. צריך אותן למצודה ולהדבקה. ככל שהתחנה חולה יותר, הן יקרות יותר.`,
+        `בשר: 100% בהתחלה. כל מעבר במנעל שורף ${RADIATION}%. כשנגמר הכסף, ${FLESH_STEP}% בשר נמכרים ב־${FLESH_PRICE} קרדיטים.`,
+      ] },
+      { title: 'התור', lines: [
+        'שתי קוביות, והכלי מתקדם לפי הסכום. דאבל נותן עוד הטלה, דאבל שלישי ברצף מוביל להסגר.',
+        'משבצת פנויה אפשר לקנות. לא קניתם? היא נמכרת במכירה פומבית, אם יש מכירות פומביות.',
+        'לבנות, למשכן, לפדות ולהדביק אפשר בכל רגע בתור שלכם.',
+      ] },
+      { title: 'מגזר שלם', lines: [
+        'כשכל משבצות המגזר שלכם, הריקות גובות כפול ואפשר לבנות.',
+        'מודולים בונים באופן שווה: ההפרש בין משבצות המגזר הוא לכל היותר אחד. אחרי ארבעה מודולים באה מצודה, והיא דורשת קפסולת פלזמה.',
+        'מודול נמכר בחצי מחיר. משבצת ממשכנים בחצי מחיר כל עוד אין מבנים במגזר; הפדיון יקר בעשירית.',
+        `פשיטה: חסרה לכם רק משבצת אחת של אחר, בלי מבנים? עמדו עליה וקחו אותה בפי ${TAKEOVER_FACTOR} מהמחיר.`,
+      ] },
+      { title: 'הדבקה', lines: [
+        'תמורת קפסולת פלזמה אפשר להדביק מגזר שלם שלכם. האורחים משלמים שם בבשר ולא בקרדיטים.',
+        'הורדתם אורח ל־0% בשר? הוא הופך לגווייה חייבת שלכם.',
+        `התחנה חולה מעצמה: ${plus(`${INFECTION_PER_ROUND}%`)} בכל סבב, ${plus(`${INFECTION_PER_CARD}%`)} על קלף הדבקה, ${plus(`${INFECTION_PER_SECTOR}%`)} על מגזר נגוע. ב־100% היא קורסת.`,
+      ] },
+      { title: 'גווייה חייבת', lines: [
+        'לא הצלחתם לשלם לשחקן? הוא לוקח את הארנק וגם אתכם. הגווייה ממשיכה ללכת, אבל כל ההכנסות שלה הולכות לבעלים, והיא לא יכולה לקנות.',
+        `לפדות את עצמכם עולה ${RANSOM} קרדיטים; מתעוררים עם ${REVIVED_BIO}% בשר. מי שלא משלם בפעם השנייה, יוצא מהמשחק.`,
+      ] },
+      { title: 'משבצות מיוחדות', lines: [
+        `הסגר: יוצאים בדאבל, ב־${QUARANTINE_BAIL} קרדיטים, בקפסולה, ב־${QUARANTINE_FLESH}% בשר או עם אישור.`,
+        `המעבדות מרפאות ${HEAL}% בשר. שלכם גובה ${OWN_LAB_FEE} קרדיטים; של אחר גובה ${percent(ALIMONY_SHARE)}% מכל ההכנסות שלכם, עד שתשתחררו תמורת ${ALIMONY_BUYOUT}.`,
+        `השוק השחור: פלזמה ובשר. בית הדין: ${percent(COURT_SHARE)}% מההון או ${COURT_FLESH}% בשר. הסיירת: ${CRUISER_FIND} קפסולות או ${minus(`${CRUISER_WOUND}%`)} בשר. נמל התהום: קפיצה ב־${TELEPORT_PRICE}.`,
+        'שערי קפיצה: ככל שיש יותר לבעלים אחד, המעבר יקר יותר.',
+      ] },
+    ],
+  },
+};
+
+export default he;

@@ -17,6 +17,7 @@ A web platform for classic logic games. Chess against the Stockfish engine, pref
 - **Poker.** Open **Games → Poker**, choose how many regulars sit down, the chips and the blind speed, and play a sit-and-go. Play chips only.
 - **Sea Battle.** Open **Games → Sea Battle**, choose the rules (the notebook «Classic» or the «Boxed game»), how well the opponent shoots and who fires first; set out the fleet or keep the random one, and shoot.
 - **Checkers.** Open **Games → Checkers**, choose the rules (Russian with flying kings or English), how strong the opponent is and your colour; press a glowing man, then the square it goes to.
+- **Blood Rent.** Open **Games → Blood Rent**, choose how many opponents and how long the game is; roll the dice and press the button you want: each one says what it does and what it costs. Press any square of the board to see its deed.
 - **Coming soon.** The other game cards are previews.
 
 ### Features
@@ -31,6 +32,7 @@ A web platform for classic logic games. Chess against the Stockfish engine, pref
 - Poker: no-limit Texas hold'em, a sit-and-go of two to six with rising blinds and side pots; ten regulars of the lair with poker manners of their own; our own hand evaluator, checked on all 2 598 960 five-card hands.
 - Sea Battle: battleship with two rule sets and two switches between them, a hero of the lair as the opponent, three fair levels of gunnery (the best one counts where a ship is likeliest to lie); the fleet is set out by finger and by mouse alike.
 - Checkers: Russian draughts (flying kings, men capture backward) or English checkers, compulsory captures and series of captures to their end, a hero of the lair as the opponent, three fair levels (alpha-beta search in a Web Worker); a move is entered by finger and by mouse alike, a move can be taken back.
+- Blood Rent: our own trading board game of cosmic horror — 32 squares, seven sectors, rent paid in credits or in flesh, one to five of the thirty space guests as opponents, 20 rounds, 40 rounds or until the station collapses; the game is saved after every decision, and reloading cannot reroll the dice.
 - Heroes of the lair: one company of 116 characters for all the games — your opponent at the chess board, at the preferans and the poker tables, on the night sea and over the draughts board (four pirates came for the sea battle; for draughts, five necromancers and sixteen players, each pictured at a board). Under the mouse a portrait grows two and a half times; a press opens the hero's card with the picture and the biography.
   - Table options: pool length, all-pass prices, half-whist, «здесь».
   - A score sheet with pool, mountain and whists.
@@ -114,7 +116,7 @@ To build the static site: `npm run build --workspace client` (the result goes to
   - two and four players;
   - better-calibrated bot bidding;
   - online play.
-- **Next games:** checkers, then the rest of the collection, each in its own folder.
+- **Next games:** go, tic-tac-toe and snake, each in its own folder; the second version of Blood Rent.
 - **Chess:**
   - save and resume;
   - small-screen controls, keyboard focus and an engine-thinking indicator;
@@ -146,6 +148,7 @@ To build the static site: `npm run build --workspace client` (the result goes to
 - **Покер.** Откройте **Games → Poker**, выберите, сколько завсегдатаев сядет за стол, фишки и скорость блайндов, и сыграйте турнир. Только игровые фишки.
 - **Морской бой.** Откройте **Games → Sea Battle**, выберите правила (тетрадная «Классика» или «Международные»), как метко стреляет соперник и чей первый выстрел; расставьте флот или оставьте случайный и стреляйте.
 - **Шашки.** Откройте **Games → Checkers**, выберите правила (русские с летающими дамками или английские), силу соперника и свой цвет; нажмите светящуюся шашку, затем поле, куда она пойдёт.
+- **Кровная рента.** Откройте **Games → Blood Rent**, выберите число соперников и длину партии; бросайте кубики и нажимайте нужную кнопку: на каждой написано, что она делает и сколько стоит. Нажмите на любую клетку поля, чтобы увидеть её карточку.
 - **Преферанс.** Откройте **Games → Preferans**, выберите настройки стола и сыграйте пулю против ботов с характерами. Перезагрузите страницу посреди раздачи — игра продолжится с того же места.
 - **Coming soon.** Остальные карточки показывают будущие игры.
 
@@ -160,6 +163,7 @@ To build the static site: `npm run build --workspace client` (the result goes to
 - Покер: безлимитный техасский холдем, турнир на выбывание от двух до шести с растущими блайндами и побочными банками; десять завсегдатаев логова со своими покерными манерами; своя оценка руки, проверенная на всех 2 598 960 пятикарточных руках.
 - Морской бой: два набора правил и два переключателя между ними, соперник — герой логова, три честных уровня меткости (лучший считает, где кораблю лежать вероятнее всего); флот расставляется пальцем и мышью одинаково.
 - Шашки: русские (летающие дамки, шашка бьёт назад) или английские, обязательное взятие и серии взятий до конца, соперник — герой логова, три честных уровня (перебор с альфа-бета отсечением в фоновом потоке); ход вводится пальцем и мышью одинаково, ход можно взять назад.
+- «Кровная рента»: наша собственная торговая настольная игра в космическом хорроре — 32 клетки, семь секторов, рента кредитами или плотью, от одного до пяти соперников из тридцати космических гостей, 20 кругов, 40 кругов или до краха станции; партия сохраняется после каждого решения, перезагрузка не перебрасывает кубики.
 - Герои логова: одна компания из 116 персонажей на все игры — ваш соперник у шахматной доски, за столом преферанса и покера, на ночном море и над шашечной доской (ради морского боя приплыли четыре пирата; ради шашек — пятеро некромантов и шестнадцать игроков, каждый нарисован за доской). Под мышью портрет вырастает в два с половиной раза, нажатие раскрывает карточку героя с картинкой и биографией.
 - Преферанс: Сочинка, Ленинградка, Ростовка и Классика, от двух до четырёх за столом, все опции меню; соперников — 116 героев, и никто из них никогда не подглядывает в чужие карты.
   - Настройки стола: длина пули, цены распасов, полвиста, «здесь».
@@ -244,7 +248,7 @@ npm run dev --workspace client
   - игра на двоих и на четверых;
   - более точная торговля ботов;
   - игра по сети.
-- **Следующие игры:** шашки, затем остальная коллекция — каждая в своей папке.
+- **Следующие игры:** го, крестики-нолики и змейка — каждая в своей папке; вторая версия «Кровной ренты».
 - **Шахматы:**
   - сохранение и продолжение партии;
   - управление на маленьком экране, клавиатурный фокус и индикатор размышления движка;
@@ -278,6 +282,7 @@ npm run dev --workspace client
 - **פוקר.** פתחו את **Games → Poker**, בחרו כמה קבועים יתיישבו, את האסימונים ואת מהירות הבליינדים, ושחקו טורניר. רק אסימוני משחק.
 - **צוללות.** פתחו את **Games → Sea Battle**, בחרו את החוקים ("קלאסי" של המחברת או "משחק הקופסה"), עד כמה היריב קולע ומי יורה ראשון; הציבו את הצי או השאירו את האקראי, וירו.
 - **דמקה.** פתחו את **Games → Checkers**, בחרו את החוקים (רוסיים עם מלכים מעופפים או אנגליים), את חוזק היריב ואת הצבע שלכם; לחצו על אבן זוהרת ואז על המשבצת שאליה היא תזוז.
+- **שכר דירה בדם.** פתחו את **Games → Blood Rent**, בחרו כמה יריבים יהיו וכמה זמן יימשך המשחק; הטילו קוביות ולחצו על הכפתור הרצוי: על כל אחד כתוב מה הוא עושה וכמה זה עולה. לחצו על כל משבצת בלוח כדי לראות את הכרטיס שלה.
 - **פרפרנס.** פתחו את **Games → Preferans**, בחרו את הגדרות השולחן ושחקו פוליה נגד בוטים עם אופי. רעננו את הדף באמצע חלוקה: המשחק ממשיך מהמקום שבו עצרתם.
 - **Coming soon.** שאר כרטיסי המשחקים הם תצוגה מקדימה.
 
@@ -292,6 +297,7 @@ npm run dev --workspace client
 - פוקר: טקסס הולדם ללא הגבלה, טורניר הדחה לשניים עד שישה עם בליינדים עולים וקופות צד; עשרה קבועים של המאורה, לכל אחד סגנון פוקר משלו; הערכת יד משלנו, שנבדקה על כל 2 598 960 הידיים של חמישה קלפים.
 - צוללות: שתי מערכות חוקים ושני מתגים ביניהן, גיבור מהמאורה כיריב, שלוש רמות קליעה הוגנות (הטובה ביותר מחשבת היכן הכי סביר שספינה שוכבת); הצי מוצב באצבע ובעכבר באותה מידה.
 - דמקה: רוסית (מלכים מעופפים, אבן אוכלת אחורה) או אנגלית, אכילה חובה וסדרות אכילה עד סופן, גיבור מהמאורה כיריב, שלוש רמות הוגנות (חיפוש אלפא־בטא ב־Web Worker); מהלך מוזן באצבע ובעכבר באותה מידה, ואפשר לבטל מהלך.
+- שכר דירה בדם: משחק לוח של מסחר ואימת חלל משלנו — 32 משבצות, שבעה מגזרים, שכר דירה בקרדיטים או בבשר, יריב אחד עד חמישה מתוך שלושים אורחי החלל, 20 סבבים, 40 סבבים או עד קריסת התחנה; המשחק נשמר אחרי כל החלטה, וטעינה מחדש לא מטילה שוב את הקוביות.
 - גיבורי המאורה: חבורה אחת של 116 דמויות לכל המשחקים — היריב שלכם ליד לוח השחמט, בשולחן הפרפרנס, בשולחן הפוקר, בים הלילי ומעל לוח הדמקה (ארבעה פיראטים הגיעו בשביל הצוללות; בשביל הדמקה — חמישה נקרומנטים ושישה־עשר שחקנים, כל אחד מצויר ליד לוח). מתחת לעכבר הדיוקן גדל פי שניים וחצי, ולחיצה פותחת את כרטיס הגיבור עם התמונה והביוגרפיה.
 - פרפרנס: חוקי סוצ׳י, לנינגרד, רוסטוב וקלאסיקה, שניים עד ארבעה ליד השולחן, כל אפשרויות התפריט; 116 דמויות כיריבים, שלעולם אינן מציצות בקלפים נסתרים.
   - הגדרות שולחן: אורך הפולה, מחירי הראספסים, חצי ויסט, «здесь».
@@ -384,7 +390,7 @@ npm run dev --workspace client
   - משחק בשניים ובארבעה;
   - הכרזות מכוילות יותר לבוטים;
   - משחק ברשת.
-- **המשחקים הבאים:** דמקה, אחר כך שאר האוסף, כל אחד בתיקייה משלו.
+- **המשחקים הבאים:** גו, איקס עיגול ונחש, כל אחד בתיקייה משלו; הגרסה השנייה של «שכר דירה בדם».
 - **שחמט:**
   - שמירה והמשך;
   - פקדים למסך קטן, מיקוד מקלדת וחיווי חשיבת המנוע;
@@ -418,6 +424,7 @@ Una plataforma web de juegos de lógica clásicos. Ya se puede jugar al ajedrez 
 - **Póker.** Abre **Games → Poker**, elige cuántos habituales se sientan, las fichas y la velocidad de las ciegas, y juega un torneo. Solo fichas de juego.
 - **Batalla naval.** Abre **Games → Sea Battle**, elige las reglas (la «Clásica» de cuaderno o el «Juego de caja»), lo bien que dispara el rival y quién dispara primero; coloca la flota o quédate con la del azar, y dispara.
 - **Damas.** Abre **Games → Checkers**, elige las reglas (rusas con damas voladoras o inglesas), la fuerza del rival y tu color; pulsa una ficha que brilla y luego la casilla adonde irá.
+- **Renta de sangre.** Abre **Games → Blood Rent**, elige cuántos rivales habrá y cuánto durará la partida; tira los dados y pulsa el botón que quieras: cada uno dice qué hace y cuánto cuesta. Pulsa cualquier casilla del tablero para ver su ficha.
 - **Preferans.** Abre **Games → Preferans**, elige las opciones de la mesa y juega una pulya contra bots con carácter. Recarga la página en mitad de una mano: la partida continúa donde la dejaste.
 - **Coming soon.** Las demás tarjetas son avances de juegos futuros.
 
@@ -432,6 +439,7 @@ Una plataforma web de juegos de lógica clásicos. Ya se puede jugar al ajedrez 
 - Póker: Texas hold'em sin límite, torneo de eliminación de dos a seis con ciegas que suben y botes secundarios; diez habituales de la guarida con su propio estilo de póker; un evaluador de manos propio, comprobado con las 2 598 960 manos de cinco cartas.
 - Batalla naval: dos reglamentos y dos interruptores entre ellos, un héroe de la guarida como rival, tres niveles de puntería limpios (el mejor calcula dónde es más probable que haya un barco); la flota se coloca igual con el dedo que con el ratón.
 - Damas: rusas (damas voladoras, la ficha come hacia atrás) o inglesas, captura obligatoria y series de capturas hasta el final, un héroe de la guarida como rival, tres niveles limpios (búsqueda alfa-beta en un Web Worker); se juega igual con el dedo que con el ratón y se puede deshacer una jugada.
+- Renta de sangre: nuestro propio juego de mesa de comercio y horror cósmico: 32 casillas, siete sectores, renta en créditos o en carne, de uno a cinco rivales entre los treinta invitados espaciales, 20 rondas, 40 rondas o hasta el derrumbe de la estación; la partida se guarda tras cada decisión y recargar no vuelve a tirar los dados.
 - Héroes de la guarida: una sola compañía de 116 personajes para todos los juegos: tu rival junto al tablero de ajedrez, en la mesa de preferans, en la de póker, en el mar nocturno y sobre el tablero de damas (cuatro piratas llegaron para la batalla naval; para las damas, cinco nigromantes y dieciséis jugadores, cada uno pintado ante un tablero). Bajo el ratón el retrato crece dos veces y media; una pulsación abre la ficha del héroe con la imagen y la biografía.
 - Preferans: reglas de Sochi, Leningrado, Rostov y Clásica, de dos a cuatro en la mesa, todas las opciones del menú; 116 personajes como rivales, que nunca miran las cartas ocultas.
   - Opciones de mesa: longitud del pool, precios de las manos sin contrato («raspasy»), medio whist, «здесь».
@@ -516,7 +524,7 @@ Para compilar el sitio estático: `npm run build --workspace client` (el resulta
   - partidas de dos y de cuatro jugadores;
   - una subasta de los bots mejor calibrada;
   - juego en línea.
-- **Próximos juegos:** las damas, después el resto de la colección, cada uno en su propia carpeta.
+- **Próximos juegos:** el go, el tres en raya y la serpiente, cada uno en su propia carpeta; la segunda versión de «Renta de sangre».
 - **Ajedrez:**
   - guardar y continuar;
   - controles para pantallas pequeñas, foco de teclado e indicador de que el motor está pensando;
@@ -548,6 +556,7 @@ Une plateforme web de jeux de logique classiques. On peut déjà jouer aux éche
 - **Poker.** Ouvrez **Games → Poker**, choisissez combien d'habitués s'assoient, les jetons et la vitesse des blindes, et jouez un tournoi. Jetons de jeu seulement.
 - **Bataille navale.** Ouvrez **Games → Sea Battle**, choisissez les règles (« Classique » du cahier ou « Jeu de boîte »), l'adresse de l'adversaire et qui tire le premier ; disposez la flotte ou gardez celle du hasard, et tirez.
 - **Dames.** Ouvrez **Games → Checkers**, choisissez les règles (russes avec dames volantes ou anglaises), la force de l'adversaire et votre couleur ; touchez un pion qui brille, puis la case où il va.
+- **Loyer du sang.** Ouvrez **Games → Blood Rent**, choisissez le nombre d'adversaires et la durée de la partie ; lancez les dés et touchez le bouton voulu : chacun dit ce qu'il fait et ce qu'il coûte. Touchez n'importe quelle case du plateau pour voir sa fiche.
 - **Préférence.** Ouvrez **Games → Preferans**, choisissez les options de la table et jouez une poule contre des bots pleins de caractère. Rechargez la page au milieu d'une donne : la partie reprend là où vous l'avez laissée.
 - **Coming soon.** Les autres cartes de jeux sont des aperçus.
 
@@ -562,6 +571,7 @@ Une plateforme web de jeux de logique classiques. On peut déjà jouer aux éche
 - Poker : Texas hold'em sans limite, tournoi à élimination de deux à six avec des blindes qui montent et des pots annexes ; dix habitués du repaire, chacun avec sa manière ; notre propre évaluateur de mains, vérifié sur les 2 598 960 mains de cinq cartes.
 - Bataille navale : deux règlements et deux interrupteurs entre eux, un héros du repaire pour adversaire, trois niveaux de tir honnêtes (le meilleur calcule où un navire a le plus de chances de se trouver) ; la flotte se dispose au doigt comme à la souris.
 - Dames : russes (dames volantes, le pion prend en arrière) ou anglaises, prise obligatoire et rafles jusqu'au bout, un héros du repaire pour adversaire, trois niveaux honnêtes (recherche alpha-bêta dans un Web Worker) ; un coup se joue au doigt comme à la souris et peut être repris.
+- Loyer du sang : notre propre jeu de plateau de commerce et d'horreur cosmique — 32 cases, sept secteurs, un loyer en crédits ou en chair, d'un à cinq adversaires parmi les trente invités spatiaux, 20 tours, 40 tours ou jusqu'à l'effondrement de la station ; la partie est sauvegardée après chaque décision, et recharger la page ne relance pas les dés.
 - Héros du repaire : une seule compagnie de 116 personnages pour tous les jeux — votre adversaire devant l'échiquier, à la table de préférence, à celle de poker, sur la mer nocturne et au-dessus du damier (quatre pirates sont venus pour la bataille navale ; pour les dames, cinq nécromanciens et seize joueurs, chacun peint devant un damier). Sous la souris le portrait grandit deux fois et demie ; un appui ouvre la fiche du héros avec l'image et la biographie.
 - Préférence : règles de Sotchi, Leningrad, Rostov et Classique, de deux à quatre à table, toutes les options du menu ; 116 personnages comme adversaires, qui ne regardent jamais les cartes cachées.
   - Options de table : longueur de la poule, prix des donnes sans contrat (« raspasy »), demi-whist, « здесь ».
@@ -646,7 +656,7 @@ Pour construire le site statique : `npm run build --workspace client` (le résul
   - les parties à deux et à quatre joueurs ;
   - des enchères des bots mieux calibrées ;
   - le jeu en ligne.
-- **Prochains jeux :** les dames, puis le reste de la collection, chacun dans son propre dossier.
+- **Prochains jeux :** le go, le morpion et le serpent, chacun dans son propre dossier ; la deuxième version de « Loyer du sang ».
 - **Échecs :**
   - sauvegarder et reprendre ;
   - commandes pour petits écrans, focus clavier et indicateur de réflexion du moteur ;

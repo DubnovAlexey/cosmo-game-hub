@@ -15,7 +15,7 @@
 ### 1. Назначение
 
 Cosmo Game Hub — статический сайт на Astro (GitHub Pages) с коллекцией классических игр.
-- **Каталог.** В нём девять игр. Шахматы, шашки, преферанс, покер и морской бой уже играются; го, «Кровная рента» (наша собственная торговая игра в жанре космического хоррора — движок готов, стол следующий), крестики-нолики и змейка — следующие. С 12.11.2026 обложки живые: к обложке каждой игры добавлены наши варианты, сгенерированные на своей видеокарте, и карточка медленно перетекает между ними (`shell/utils/coverCycle.ts`).
+- **Каталог.** В нём девять игр. Шахматы, шашки, преферанс, покер, морской бой и «Кровная рента» (наша собственная торговая игра в жанре космического хоррора, раздел 25) уже играются; го, крестики-нолики и змейка — следующие. С 12.11.2026 обложки живые: к обложке каждой игры добавлены наши варианты, сгенерированные на своей видеокарте, и карточка медленно перетекает между ними (`shell/utils/coverCycle.ts`).
 - **Как устроена игра.** Каждая игра — React-остров, тяжёлые вычисления идут в Web Worker.
 
 Что должна обеспечить архитектура:
@@ -717,6 +717,27 @@ Astro требует, чтобы маршруты лежали в `src/pages/`, 
 - **Герои.** Их 176 (67 обитателей и 109 гостей): тридцать космических гостей «Кровной ренты» и тридцать героев новых стилей. У каждого героя есть строка о себе от первого лица.
 - **Картинки на своей видеокарте.** ComfyUI и FLUX.1 Krea (`C:\AI`), книги промптов — в папках игр на Рабочем столе, неудачные картинки остаются там с пометкой. Правила, выученные за день: реализм вместо мультяшности; руки прятать или проверять каждый палец; никаких надписей и подписей; следы драк — только на морде (на чёрной шерсти шрамы выходят проплешинами); предмет висит в воздухе без пола, иначе нижняя грань сливается с зелёным фоном.
 - **Проверки.** `npm test` — 208 тестов.
+
+### 25. Кровная рента (23.12.2026)
+
+- **Что.** Торговая настольная игра о недвижимости на мёртвой космической станции (`games/rent/`). Поле, названия, числа и карты свои; от других торговых игр взята только старая мысль «ходи, покупай, собирай ренту». Экономика — по замыслу Алексея от 11.11. На вопрос о первой версии он 23.12 ответил: из того, что уже готово. Реакторы, кровавые векселя, картели, торги органами между игроками и умения героев отложены во вторую версию.
+- **Правила — данные** (`engine/rules.ts`). Кольцо из 32 клеток: четыре угла, 19 владений в семи секторах, трое прыжковых врат, три отсека карт, налог на кислород, брошенный крейсер и космопорт.
+  - Кошельков три: кредиты, капсулы плазмы и собственное тело. Кончились деньги — платят плотью; при 0 % игрок становится трупом-должником того, кто его иссушил, и работает на хозяина, пока не выкупится.
+  - Станция тоже больна: заражение растёт каждый круг, с каждой картой «Заражение» и с каждым заражённым сектором. При 100 % она рушится, и побеждает самый богатый.
+- **Движок** (`engine/game.ts`) — чистый TypeScript: `act(состояние, действие, случай)` возвращает новое состояние или ошибку. В 2400 партиях ботов ошибок движка нет; партия «до краха» длится 58–64 круга (половина партий).
+- **Между правилами и экраном — три переводчика**, и каждый проверяется без браузера.
+  - `choices.ts` превращает момент партии в одну фразу и кнопки. На кнопке написано, что она делает и сколько стоит.
+  - `describe.ts` превращает журнал движка во фразы.
+  - `hooks/playback.ts` превращает решение в шаги: кубики, путь фишки, карта, деньги. Панели меняются после того, как фишка дошла.
+- **Поле** — сетка 9 × 9, одинаковая на телефоне и компьютере; нажатие на клетку открывает её карточку. Лента с прокруткой не показала бы, что ждёт впереди, а у наклонного поля дальние клетки мельче пальца. Места фишек считает `components/geometry.ts`: до шести на клетке, и ни одна не закрывает название. Названия стоят на клетках, когда поле шире 640 px, на телефоне они в карточке. На иврите кольцо тоже идёт по часовой стрелке.
+- **Случай и сохранение.** Кубики каждого решения выводятся из зерна партии и номера решения, поэтому перезагрузка страницы их не перебрасывает. Партия сохраняется после каждого решения.
+- **Соперники** — тридцать космических гостей (`characters.ts`): у каждого своя жадность, тяга к стройке и осторожность. Видят они то же, что и вы. Одно намеренное отличие: в безнадёжном долге бот сначала распродаётся, а человеку сразу предлагают упасть.
+- **Тексты.** Числа во фразах берутся из правил движка. Книга правил для игрока (`RULES.md`) собирается из словарей самой игры, и тест сверяет её с ними; после правки текста: `RENT_RULES=write node --test src/games/rent/tests/rules.test.ts`.
+- **Чего пока нет:** своих неожиданностей на странице и своих звуков у игры нет, есть только общий финал хаба.
+- **Проверки.** `npm test` — 222 теста, из них 30 у «Кровной ренты»: каждая доступная кнопка целых партий принимается движком, а цена на кнопке равна уплаченной.
+  - `scripts/load/rent-touch.mjs` играет целую партию пальцем или мышью, сверяет сохранение до и после каждого нажатия и посреди партии перезагружает страницу.
+  - `layout-audit.mjs --game rent` смотрит вёрстку меню, правил, поля, решений, карточки, хода партии, сдачи и конца на пяти языках.
+
 [↑ К выбору языка](#top)
 
 ---
@@ -730,7 +751,7 @@ This reference is for internal reading and for specialists who want to see how t
 ### 1. Purpose
 
 Cosmo Game Hub is a static Astro site on GitHub Pages with a collection of classic games.
-- **Catalog.** It has nine games. Chess, checkers, preferans, poker and the sea battle are playable; go, «Blood Rent» (our own trading game of cosmic horror — the engine is ready, the table comes next), tic-tac-toe and snake come next. Since 12.11.2026 the covers are alive: our own variants, generated on our own GPU, stand beside the cover of every game, and the card slowly dissolves between them (`shell/utils/coverCycle.ts`).
+- **Catalog.** It has nine games. Chess, checkers, preferans, poker, the sea battle and «Blood Rent» (our own trading game of cosmic horror, section 25) are playable; go, tic-tac-toe and snake come next. Since 12.11.2026 the covers are alive: our own variants, generated on our own GPU, stand beside the cover of every game, and the card slowly dissolves between them (`shell/utils/coverCycle.ts`).
 - **How a game is built.** Each game is a React island; heavy computation runs in a Web Worker.
 
 What the architecture must provide:
@@ -1432,6 +1453,27 @@ The decision of 08.11.2026 is a **hybrid**. Rules are written in TypeScript, and
 - **Heroes.** There are 176 of them (67 dwellers and 109 guests): thirty space guests of «Blood Rent» and thirty heroes of new styles. Every hero has a line about himself in the first person.
 - **Pictures on our own GPU.** ComfyUI and FLUX.1 Krea (`C:\AI`); the prompt books live in the game folders on the Desktop, failed pictures stay there with a mark. Rules learned during the day: realism instead of cartoons; hide the hands or check every finger; no lettering and no signatures; the marks of fights only on the face (on black fur scars come out as bald patches); an object floats in the air with no floor, or its lower face merges with the green backdrop.
 - **Checks.** `npm test` — 208 tests.
+
+### 25. Blood Rent (23.12.2026)
+
+- **What.** A trading board game about real estate on a dead space station (`games/rent/`). The board, the names, the numbers and the cards are ours; only the old idea of «walk, buy, collect the rent» is shared with other trading games. The economy follows Alexey's design of 11.11. Asked about the first version, he answered on 23.12: from what is already ready. Reactors, blood bills, cartels, an organ exchange between players and skills of the heroes are left for the second version.
+- **The rules are data** (`engine/rules.ts`). A ring of 32 squares: four corners, 19 estates in seven sectors, three jump gates, three card bays, the oxygen tax, the abandoned cruiser and the spaceport.
+  - There are three purses: credits, plasma capsules and your own body. When the money is over, flesh is paid; at 0 % a player becomes the Debtor-Corpse of the one who drained them and works for the master until bought back.
+  - The station is ill too: its infection grows every round, with every «Infection» card and with every infected sector. At 100 % it collapses, and the richest wins.
+- **The engine** (`engine/game.ts`) is pure TypeScript: `act(state, action, random)` returns a new state or an error. In 2400 games of bots there were no engine errors; a game «until the collapse» lasts 58–64 rounds (the median).
+- **Three translators stand between the rules and the screen**, and each is tested without a browser.
+  - `choices.ts` turns the moment of the game into one sentence and buttons. A button says what it does and what it costs.
+  - `describe.ts` turns the engine's log into sentences.
+  - `hooks/playback.ts` turns a decision into steps: the dice, the walk of the token, the card, the money. The panels change after the token has arrived.
+- **The board** is a 9 × 9 grid, the same on a phone and on a computer; pressing a square opens its deed. A scrolling strip would not show what lies ahead, and on a tilted board the far squares are smaller than a finger. `components/geometry.ts` places the tokens: up to six on a square, and none covers a name. Names stand on the squares when the board is wider than 640 px; on a phone they are in the deed. In Hebrew the ring runs clockwise too.
+- **Chance and saving.** The dice of each decision come from the seed of the game and the number of the decision, so reloading the page cannot reroll them. The game is saved after every decision.
+- **The opponents** are the thirty space guests (`characters.ts`): each has a greed, a love of building and a caution of their own. They see only what you see. One difference is on purpose: in a hopeless debt a bot sells everything first, while a person is offered the fall at once.
+- **Texts.** The numbers in the sentences come from the rules of the engine. The rule book for the player (`RULES.md`) is built from the game's own dictionaries, and a test compares it with them; after changing a text: `RENT_RULES=write node --test src/games/rent/tests/rules.test.ts`.
+- **Not there yet:** the game has no surprises on the page and no sounds of its own, only the shared finale of the hub.
+- **Checks.** `npm test` — 222 tests, 30 of them for Blood Rent: every enabled button of whole games is accepted by the engine, and the price on the button is the price paid.
+  - `scripts/load/rent-touch.mjs` plays a whole game by finger or by mouse, compares the save before and after every press and reloads the page in the middle of the game.
+  - `layout-audit.mjs --game rent` looks at the layout of the menu, the rules, the board, the decisions, the deed, the course of the game, giving up and the end in five languages.
+
 [↑ Back to the languages](#top)
 
 ---
@@ -1447,7 +1489,7 @@ The decision of 08.11.2026 is a **hybrid**. Rules are written in TypeScript, and
 ### 1. מטרה
 
 הפרויקט Cosmo Game Hub הוא אתר סטטי שבנוי ב-Astro ומתארח ב-GitHub Pages, ובו אוסף של משחקים קלאסיים.
-- **הקטלוג.** יש בו תשעה משחקים. שחמט, דמקה, פרפרנס, פוקר וצוללות כבר זמינים למשחק; גו, «שכר דירה בדם» (משחק מסחר משלנו של אימת חלל — המנוע מוכן, השולחן הבא בתור), איקס עיגול ונחש יבואו בהמשך. מאז 12.11.2026 העטיפות חיות: ליד העטיפה של כל משחק עומדות גרסאות משלנו, שנוצרו בכרטיס המסך שלנו, והכרטיס עובר לאט ביניהן (`shell/utils/coverCycle.ts`).
+- **הקטלוג.** יש בו תשעה משחקים. שחמט, דמקה, פרפרנס, פוקר, צוללות ו«שכר דירה בדם» (משחק מסחר משלנו של אימת חלל, סעיף 25) כבר זמינים למשחק; גו, איקס עיגול ונחש יבואו בהמשך. מאז 12.11.2026 העטיפות חיות: ליד העטיפה של כל משחק עומדות גרסאות משלנו, שנוצרו בכרטיס המסך שלנו, והכרטיס עובר לאט ביניהן (`shell/utils/coverCycle.ts`).
 - **איך בנוי משחק.** כל משחק הוא "אי" של React, וחישובים כבדים רצים ב-Web Worker.
 
 מה הארכיטקטורה צריכה להבטיח:
@@ -2153,6 +2195,27 @@ cosmo-game-hub/
 - **גיבורים.** יש 176 (67 תושבים ו-109 אורחים): שלושים אורחי חלל של „שכר דירה בדם“ ושלושים גיבורים בסגנונות חדשים. לכל גיבור יש שורה על עצמו בגוף ראשון.
 - **תמונות בכרטיס המסך שלנו.** ‏ComfyUI ו-FLUX.1 Krea ‏(`C:\AI`); ספרי ההנחיות בתיקיות המשחקים בשולחן העבודה, ותמונות שלא הצליחו נשארות שם עם סימון. כללים שנלמדו במהלך היום: ריאליזם במקום ציור מצויר; להסתיר ידיים או לבדוק כל אצבע; בלי כיתוב ובלי חתימות; סימני קרבות רק על הפנים (על פרווה שחורה צלקות יוצאות כקרחות); חפץ מרחף באוויר בלי רצפה, אחרת הפאה התחתונה שלו נבלעת ברקע הירוק.
 - **בדיקות.** ‏`npm test` — 208 בדיקות.
+
+### 25. שכר דירה בדם (23.12.2026)
+
+- **מה.** משחק לוח של מסחר בנדל״ן בתחנת חלל מתה (`games/rent/`). הלוח, השמות, המספרים והקלפים משלנו; ממשחקי מסחר אחרים נלקח רק הרעיון הישן «ללכת, לקנות, לגבות שכר דירה». הכלכלה לפי התכנון של אלכסיי מ־11.11. על השאלה מה תהיה הגרסה הראשונה הוא ענה ב־23.12: ממה שכבר מוכן. כורים, שטרות דם, קרטלים, מסחר באיברים בין השחקנים וכישורי הגיבורים נדחו לגרסה השנייה.
+- **הכללים הם נתונים** (`engine/rules.ts`). טבעת של 32 משבצות: ארבע פינות, 19 נכסים בשבעה מגזרים, שלושה שערי קפיצה, שלושה תאי קלפים, מס החמצן, הסיירת הנטושה ונמל החלל.
+  - יש שלושה ארנקים: קרדיטים, קפסולות פלזמה והגוף שלכם. נגמר הכסף — משלמים בבשר; ב־0% השחקן הופך לגווייה חייבת של מי שרוקן אותו, ועובד בשביל הבעלים עד שיפדה את עצמו.
+  - גם התחנה חולה: ההדבקה גדלה בכל סבב, עם כל קלף «הדבקה» ועם כל מגזר נגוע. ב־100% התחנה קורסת, והעשיר ביותר מנצח.
+- **המנוע** (`engine/game.ts`) הוא TypeScript טהור: `act(state, action, random)` מחזיר מצב חדש או שגיאה. ב־2400 משחקי בוטים לא הייתה אף שגיאת מנוע; משחק «עד הקריסה» נמשך 58–64 סבבים (החציון).
+- **בין הכללים למסך עומדים שלושה מתרגמים**, וכל אחד נבדק בלי דפדפן.
+  - `choices.ts` הופך את רגע המשחק למשפט אחד ולכפתורים. על הכפתור כתוב מה הוא עושה וכמה זה עולה.
+  - `describe.ts` הופך את יומן המנוע למשפטים.
+  - `hooks/playback.ts` הופך החלטה לצעדים: הקוביות, דרך האסימון, הקלף, הכסף. הלוחות מתעדכנים אחרי שהאסימון הגיע.
+- **הלוח** הוא רשת של 9 × 9, זהה בטלפון ובמחשב; לחיצה על משבצת פותחת את הכרטיס שלה. רצועה נגללת לא הייתה מראה מה מחכה קדימה, ובלוח נטוי המשבצות הרחוקות קטנות מאצבע. `components/geometry.ts` מחשב את מקומות האסימונים: עד שישה במשבצת, ואף אחד לא מסתיר שם. השמות מופיעים על המשבצות כשהלוח רחב מ־640 פיקסלים; בטלפון הם בכרטיס. גם בעברית הטבעת הולכת עם כיוון השעון.
+- **מזל ושמירה.** הקוביות של כל החלטה נגזרות מהזרע של המשחק וממספר ההחלטה, ולכן טעינה מחדש של הדף לא מטילה אותן שוב. המשחק נשמר אחרי כל החלטה.
+- **היריבים** הם שלושים אורחי החלל (`characters.ts`): לכל אחד תאוות בצע, נטייה לבנות וזהירות משלו. הם רואים רק מה שאתם רואים. הבדל אחד מכוון: בחוב אבוד הבוט מוכר קודם את הכול, ולאדם מוצע ליפול מיד.
+- **טקסטים.** המספרים במשפטים מגיעים מכללי המנוע. ספר הכללים לשחקן (`RULES.md`) נבנה מהמילונים של המשחק עצמו, ובדיקה משווה אותו אליהם; אחרי שינוי טקסט: `RENT_RULES=write node --test src/games/rent/tests/rules.test.ts`.
+- **מה עוד אין:** למשחק אין הפתעות משלו בדף ואין צלילים משלו, רק הסיום המשותף של האתר.
+- **בדיקות.** ‏`npm test` — 222 בדיקות, 30 מהן של «שכר דירה בדם»: כל כפתור פעיל במשחקים שלמים מתקבל במנוע, והמחיר על הכפתור הוא המחיר ששולם.
+  - `scripts/load/rent-touch.mjs` משחק משחק שלם באצבע או בעכבר, משווה את השמירה לפני כל לחיצה ואחריה וטוען את הדף מחדש באמצע המשחק.
+  - `layout-audit.mjs --game rent` בודק את הפריסה של התפריט, הכללים, הלוח, ההחלטות, הכרטיס, מהלך המשחק, הכניעה והסיום בחמש שפות.
+
 [↑ חזרה לבחירת השפה](#top)
 
 </div>
@@ -2168,7 +2231,7 @@ Esta referencia es para lectura interna y para especialistas que quieran ver có
 ### 1. Propósito
 
 Cosmo Game Hub es un sitio estático de Astro en GitHub Pages con una colección de juegos clásicos.
-- **Catálogo.** Tiene nueve juegos. Ya se puede jugar al ajedrez, a las damas, al preferans, al póker y a la batalla naval; el go, «Renta de sangre» (nuestro propio juego de comercio y horror cósmico: el motor está listo, la mesa viene después), el tres en raya y la serpiente vienen después. Desde el 12.11.2026 las portadas están vivas: junto a la portada de cada juego hay variantes nuestras, generadas en nuestra propia tarjeta gráfica, y la tarjeta pasa lentamente de una a otra (`shell/utils/coverCycle.ts`).
+- **Catálogo.** Tiene nueve juegos. Ya se puede jugar al ajedrez, a las damas, al preferans, al póker, a la batalla naval y a «Renta de sangre» (nuestro propio juego de comercio y horror cósmico, sección 25); el go, el tres en raya y la serpiente vienen después. Desde el 12.11.2026 las portadas están vivas: junto a la portada de cada juego hay variantes nuestras, generadas en nuestra propia tarjeta gráfica, y la tarjeta pasa lentamente de una a otra (`shell/utils/coverCycle.ts`).
 - **Cómo está hecho un juego.** Cada juego es una isla de React; el cálculo pesado se ejecuta en un Web Worker.
 
 Qué debe garantizar la arquitectura:
@@ -2870,6 +2933,27 @@ La decisión del 08.11.2026 es un **híbrido**. Las reglas se escriben en TypeSc
 - **Héroes.** Son 176 (67 habitantes y 109 invitados): treinta invitados espaciales de «Renta de sangre» y treinta héroes de estilos nuevos. Cada héroe tiene una frase sobre sí mismo en primera persona.
 - **Imágenes en nuestra tarjeta gráfica.** ComfyUI y FLUX.1 Krea (`C:\AI`); los libros de prompts viven en las carpetas de los juegos en el Escritorio y las imágenes fallidas se quedan allí con una marca. Reglas aprendidas durante el día: realismo en vez de dibujos animados; esconder las manos o revisar cada dedo; nada de letras ni firmas; las marcas de peleas solo en la cara (en el pelo negro las cicatrices salen como calvas); un objeto flota en el aire sin suelo, o su cara inferior se funde con el fondo verde.
 - **Pruebas.** `npm test` — 208 pruebas.
+
+### 25. Renta de sangre (23.12.2026)
+
+- **Qué.** Un juego de mesa de comercio sobre inmuebles en una estación espacial muerta (`games/rent/`). El tablero, los nombres, los números y las cartas son nuestros; de otros juegos de comercio solo viene la vieja idea de «anda, compra, cobra la renta». La economía sigue el diseño de Alexey del 11.11. A la pregunta por la primera versión respondió el 23.12: con lo que ya está listo. Los reactores, los pagarés de sangre, los cárteles, el comercio de órganos entre jugadores y las habilidades de los héroes quedan para la segunda versión.
+- **Las reglas son datos** (`engine/rules.ts`). Un anillo de 32 casillas: cuatro esquinas, 19 propiedades en siete sectores, tres portales de salto, tres casillas de cartas, la tasa de oxígeno, el crucero abandonado y el puerto espacial.
+  - Hay tres carteras: créditos, cápsulas de plasma y tu propio cuerpo. Cuando se acaba el dinero, se paga con carne; al 0 % el jugador se convierte en el cadáver deudor de quien lo vació y trabaja para su dueño hasta que se rescata.
+  - La estación también está enferma: la infección crece cada ronda, con cada carta de «Infección» y con cada sector infectado. Al 100 % se derrumba y gana el más rico.
+- **El motor** (`engine/game.ts`) es TypeScript puro: `act(state, action, random)` devuelve un estado nuevo o un error. En 2400 partidas de bots no hubo errores del motor; una partida «hasta el derrumbe» dura 58–64 rondas (la mediana).
+- **Entre las reglas y la pantalla hay tres traductores**, y cada uno se prueba sin navegador.
+  - `choices.ts` convierte el momento de la partida en una frase y unos botones. El botón dice qué hace y cuánto cuesta.
+  - `describe.ts` convierte el registro del motor en frases.
+  - `hooks/playback.ts` convierte una decisión en pasos: los dados, el camino de la ficha, la carta, el dinero. Los paneles cambian cuando la ficha ya ha llegado.
+- **El tablero** es una cuadrícula de 9 × 9, igual en el teléfono y en el ordenador; al pulsar una casilla se abre su ficha de propiedad. Una tira con desplazamiento no mostraría lo que hay delante, y en un tablero inclinado las casillas lejanas son más pequeñas que un dedo. `components/geometry.ts` coloca las fichas: hasta seis en una casilla, y ninguna tapa un nombre. Los nombres están en las casillas cuando el tablero mide más de 640 px; en el teléfono están en la ficha de propiedad. En hebreo el anillo también gira en el sentido del reloj.
+- **Azar y guardado.** Los dados de cada decisión salen de la semilla de la partida y del número de la decisión, así que recargar la página no los vuelve a tirar. La partida se guarda tras cada decisión.
+- **Los rivales** son los treinta invitados espaciales (`characters.ts`): cada uno tiene su codicia, su afán de construir y su prudencia. Solo ven lo que ves tú. Hay una diferencia a propósito: ante una deuda sin remedio el bot primero lo vende todo, y a la persona se le ofrece caer enseguida.
+- **Textos.** Los números de las frases salen de las reglas del motor. El reglamento para el jugador (`RULES.md`) se construye con los diccionarios del propio juego, y una prueba lo compara con ellos; tras cambiar un texto: `RENT_RULES=write node --test src/games/rent/tests/rules.test.ts`.
+- **Lo que aún falta:** el juego no tiene sorpresas propias en la página ni sonidos propios, solo el final común del sitio.
+- **Pruebas.** `npm test` — 222 pruebas, 30 de ellas de «Renta de sangre»: el motor acepta cada botón activo de partidas enteras, y el precio del botón es el precio pagado.
+  - `scripts/load/rent-touch.mjs` juega una partida entera con el dedo o con el ratón, compara la partida guardada antes y después de cada pulsación y recarga la página a mitad de la partida.
+  - `layout-audit.mjs --game rent` revisa la maquetación del menú, las reglas, el tablero, las decisiones, la ficha de propiedad, el curso de la partida, la rendición y el final en cinco idiomas.
+
 [↑ Volver a los idiomas](#top)
 
 ---
@@ -2883,7 +2967,7 @@ Cette référence est destinée à la lecture interne et aux spécialistes qui v
 ### 1. Objet
 
 Cosmo Game Hub est un site statique Astro hébergé sur GitHub Pages, avec une collection de jeux classiques.
-- **Catalogue.** Il compte neuf jeux. Les échecs, les dames, la préférence (preferans), le poker et la bataille navale sont jouables ; le go, « Loyer du sang » (notre propre jeu de commerce et d’horreur cosmique — le moteur est prêt, la table suivra), le morpion et le serpent suivront. Depuis le 12.11.2026, les couvertures sont vivantes : à côté de la couverture de chaque jeu se trouvent nos propres variantes, générées sur notre propre carte graphique, et la carte passe lentement de l’une à l’autre (`shell/utils/coverCycle.ts`).
+- **Catalogue.** Il compte neuf jeux. Les échecs, les dames, la préférence (preferans), le poker, la bataille navale et « Loyer du sang » (notre propre jeu de commerce et d’horreur cosmique, section 25) sont jouables ; le go, le morpion et le serpent suivront. Depuis le 12.11.2026, les couvertures sont vivantes : à côté de la couverture de chaque jeu se trouvent nos propres variantes, générées sur notre propre carte graphique, et la carte passe lentement de l’une à l’autre (`shell/utils/coverCycle.ts`).
 - **Comment un jeu est construit.** Chaque jeu est un îlot React ; les calculs lourds tournent dans un Web Worker.
 
 Ce que l'architecture doit garantir :
@@ -3585,4 +3669,25 @@ La décision du 08.11.2026 est un **hybride**. Les règles sont écrites en Type
 - **Héros.** Ils sont 176 (67 habitants et 109 invités) : trente invités spatiaux de « Loyer du sang » et trente héros de styles nouveaux. Chaque héros a une phrase sur lui-même à la première personne.
 - **Des images sur notre propre carte graphique.** ComfyUI et FLUX.1 Krea (`C:\AI`) ; les livres de prompts vivent dans les dossiers des jeux sur le Bureau, et les images ratées y restent avec une mention. Règles apprises dans la journée : le réalisme plutôt que le dessin animé ; cacher les mains ou vérifier chaque doigt ; ni lettres ni signatures ; les marques de combat seulement sur la face (sur une fourrure noire, les cicatrices sortent en plaques chauves) ; un objet flotte en l’air sans sol, sinon sa face inférieure se fond dans le fond vert.
 - **Vérifications.** `npm test` — 208 tests.
+
+### 25. Loyer du sang (23.12.2026)
+
+- **Quoi.** Un jeu de plateau de commerce immobilier dans une station spatiale morte (`games/rent/`). Le plateau, les noms, les nombres et les cartes sont à nous ; des autres jeux de commerce vient seulement la vieille idée « marche, achète, encaisse le loyer ». L’économie suit le projet d’Alexey du 11.11. À la question de la première version, il a répondu le 23.12 : avec ce qui est déjà prêt. Les réacteurs, les traites de sang, les cartels, l’échange d’organes entre joueurs et les talents des héros sont laissés à la deuxième version.
+- **Les règles sont des données** (`engine/rules.ts`). Un anneau de 32 cases : quatre coins, 19 propriétés dans sept secteurs, trois portes de saut, trois cases de cartes, la taxe sur l’oxygène, le croiseur abandonné et le port spatial.
+  - Il y a trois bourses : les crédits, les capsules de plasma et votre propre corps. Quand l’argent est fini, on paie en chair ; à 0 % le joueur devient le cadavre débiteur de celui qui l’a vidé et travaille pour son maître jusqu’à ce qu’il se rachète.
+  - La station est malade, elle aussi : l’infection monte à chaque tour, avec chaque carte « Infection » et avec chaque secteur infecté. À 100 % elle s’effondre, et le plus riche gagne.
+- **Le moteur** (`engine/game.ts`) est du TypeScript pur : `act(state, action, random)` renvoie un nouvel état ou une erreur. En 2400 parties de bots, aucune erreur du moteur ; une partie « jusqu’à l’effondrement » dure 58–64 tours (la médiane).
+- **Entre les règles et l’écran se tiennent trois traducteurs**, et chacun est testé sans navigateur.
+  - `choices.ts` transforme le moment de la partie en une phrase et des boutons. Le bouton dit ce qu’il fait et ce qu’il coûte.
+  - `describe.ts` transforme le journal du moteur en phrases.
+  - `hooks/playback.ts` transforme une décision en étapes : les dés, le chemin du pion, la carte, l’argent. Les panneaux changent quand le pion est arrivé.
+- **Le plateau** est une grille de 9 × 9, la même au téléphone et à l’ordinateur ; un appui sur une case ouvre sa fiche. Une bande défilante ne montrerait pas ce qui attend plus loin, et sur un plateau incliné les cases éloignées sont plus petites qu’un doigt. `components/geometry.ts` place les pions : jusqu’à six par case, et aucun ne couvre un nom. Les noms sont sur les cases quand le plateau dépasse 640 px ; au téléphone, ils sont dans la fiche. En hébreu aussi, l’anneau tourne dans le sens des aiguilles d’une montre.
+- **Hasard et sauvegarde.** Les dés de chaque décision viennent de la graine de la partie et du numéro de la décision : recharger la page ne les relance donc pas. La partie est sauvegardée après chaque décision.
+- **Les adversaires** sont les trente invités spatiaux (`characters.ts`) : chacun a son avidité, son goût de bâtir et sa prudence. Ils ne voient que ce que vous voyez. Une différence est voulue : devant une dette sans espoir, le bot vend d’abord tout, alors qu’on propose tout de suite à la personne de tomber.
+- **Textes.** Les nombres des phrases viennent des règles du moteur. Le livret de règles du joueur (`RULES.md`) est construit à partir des dictionnaires du jeu lui-même, et un test le compare à eux ; après avoir changé un texte : `RENT_RULES=write node --test src/games/rent/tests/rules.test.ts`.
+- **Ce qui manque encore :** le jeu n’a ni surprises à lui sur la page ni sons à lui, seulement la fin commune du site.
+- **Vérifications.** `npm test` — 222 tests, dont 30 pour « Loyer du sang » : le moteur accepte chaque bouton actif de parties entières, et le prix du bouton est le prix payé.
+  - `scripts/load/rent-touch.mjs` joue une partie entière au doigt ou à la souris, compare la sauvegarde avant et après chaque appui et recharge la page au milieu de la partie.
+  - `layout-audit.mjs --game rent` examine la mise en page du menu, des règles, du plateau, des décisions, de la fiche, du fil de la partie, de l’abandon et de la fin en cinq langues.
+
 [↑ Retour aux langues](#top)

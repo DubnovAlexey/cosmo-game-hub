@@ -1,0 +1,14 @@
+---
+// [EN] Route /games/rent. The page only places the game: everything else lives in src/games/rent.
+// [RU] Маршрут /games/rent. Страница только ставит игру на место: всё остальное — в src/games/rent.
+import Layout from '@shell/layouts/Layout.astro';
+import { RentGame } from '@games/rent';
+---
+
+<!-- [EN] Its own favicon: the upper left skull of the cover 2.webp with the red light under it.
+     [RU] Свой фавикон: левый верхний череп обложки 2.webp с красным светом под ним. -->
+<Layout title="Blood Rent | Cosmo Game Hub" titleKey="title.rent" scrollToTop={false} favicon="/games/rent/favicon">
+    <!-- [EN] client:only — the game keeps its state and its saves in the browser. -->
+    <!-- [RU] client:only — игра хранит состояние и сохранения в браузере. -->
+    <RentGame client:only="react" />
+</Layout>

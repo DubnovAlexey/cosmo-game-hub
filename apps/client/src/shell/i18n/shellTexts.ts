@@ -24,6 +24,7 @@ export const SHELL_TEXTS: Readonly<Record<string, Texts>> = Object.freeze({
     'title.poker': t('Poker', 'Покер', 'פוקר', 'Póquer', 'Poker'),
     'title.battleship': t('Sea Battle', 'Морской бой', 'צוללות', 'Batalla naval', 'Bataille navale'),
     'title.checkers': t('Checkers', 'Шашки', 'דמקה', 'Damas', 'Dames'),
+    'title.rent': t('Blood Rent', 'Кровная рента', 'שכר דירה בדם', 'Renta de sangre', 'Loyer du sang'),
 
     // Header
     'nav.games': t('Games', 'Игры', 'משחקים', 'Juegos', 'Jeux'),

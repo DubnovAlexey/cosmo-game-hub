@@ -1,0 +1,463 @@
+/* [EN] FILE: games/rent/components/Rent.module.css — «Blood Rent» aboard a dead station: cold riveted steel, the teal
+        light of emergency lamps, red signals and fresh blood — after the three pictures drawn for the game
+        (public/games/rent/covers). The board is one grid of 9 × 9 tracks with larger corners (the same 1.3 as in
+        geometry.ts); the tokens lie over it in percent of its size. Everything else is plain grids and flow, so
+        nothing can lie on anything else. On a phone: the players, the board across the whole width, the decision
+        under it, the rest below.
+   [RU] ФАЙЛ: «Кровная рента» на борту мёртвой станции: холодная клёпаная сталь, бирюзовый свет аварийных ламп, красные
+        сигналы и свежая кровь — по трём картинкам, нарисованным для игры (public/games/rent/covers). Поле — одна
+        сетка из 9 × 9 дорожек с большими углами (те же 1.3, что в geometry.ts); фишки лежат поверх в процентах от
+        её размера. Всё остальное — обычные сетки и поток, поэтому ничто не может лечь на другое. На телефоне:
+        игроки, поле во всю ширину, решение под ним, остальное ниже. */
+
+/* ===== 1. Room / Комната ===== */
+.room {
+    --signal: 'Rubik Wet Paint', system-ui, sans-serif;
+    --panel-font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --ink: #e4ecec;
+    --dim: #a5b6b8;
+    --lamp: #5fd4d0;
+    --alarm: #ff4a4f;
+    --blood: #9d0f1b;
+    --gold: #ffce6b;
+    --steel-edge: linear-gradient(135deg, #8fa1a5 0%, #46545a 22%, #1a2226 48%, #5c6d72 72%, #20292d 100%);
+    --plate: linear-gradient(180deg, #1c2529 0%, #10171a 100%);
+    --portrait: 52px;
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+    overflow-x: clip;
+    padding: 14px clamp(8px, 2vw, 24px) 40px;
+    color: var(--ink);
+    font: 500 1rem/1.4 var(--panel-font);
+    background:
+        radial-gradient(ellipse 60% 50% at 30% 45%, rgba(38, 110, 112, 0.22), transparent 70%),
+        radial-gradient(ellipse 30% 40% at 100% 0%, rgba(190, 20, 34, 0.2), transparent 70%),
+        radial-gradient(ellipse 30% 40% at 0% 100%, rgba(190, 20, 34, 0.14), transparent 70%),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.014) 0 1px, transparent 1px 120px),
+        linear-gradient(180deg, #0b1114 0%, #06090b 100%);
+}
+@supports not (overflow-x: clip) {
+    .room { overflow-x: hidden; }
+}
+.header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; max-width: 1420px; margin: 0 auto 12px; }
+.title { margin: 0; color: #d3121f; font: 400 clamp(1.9rem, 3.6vw, 2.8rem)/1.1 var(--signal); text-shadow: 0 2px 0 #1b0306, 0 0 22px rgba(255, 30, 44, 0.35); }
+.subtitle { margin: 2px 0 0; color: var(--dim); font-size: 0.92rem; }
+.settings { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.language { display: inline-flex; align-items: center; gap: 6px; }
+.language select {
+    min-height: 44px;
+    padding: 4px 28px 4px 10px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: var(--plate) padding-box, var(--steel-edge) border-box;
+    color: var(--ink);
+    font: 600 0.95rem var(--panel-font);
+}
+.savedAt { color: var(--dim); font-size: 0.82rem; white-space: nowrap; }
+
+/* ===== 2. Buttons / Кнопки ===== */
+.button {
+    min-height: 44px;
+    padding: 7px 14px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #2f3c41 0%, #182024 100%) padding-box, var(--steel-edge) border-box;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 8px rgba(0, 0, 0, 0.55);
+    color: var(--ink);
+    font: 650 0.98rem/1.2 var(--panel-font);
+    cursor: pointer;
+    transition: transform 0.1s ease, filter 0.1s ease;
+}
+.button:hover:not(:disabled) { filter: brightness(1.2); }
+.button:active:not(:disabled) { transform: translateY(1px); }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+/* [EN] While a decision is being shown the buttons only wait: they do not look forbidden. [RU] Пока решение показывается, кнопки просто ждут: запрещёнными они не выглядят. */
+.buttonLocked:disabled { opacity: 0.72; cursor: progress; }
+.button:focus-visible, .square:focus-visible, .estateName:focus-visible, .lines:focus-visible, .lineButton:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.buttonMain { background: linear-gradient(180deg, #2b8f8c 0%, #0f4a4c 100%) padding-box, linear-gradient(135deg, #c8fffb, #2b8f8c 45%, #0f4a4c) border-box; color: #f2fffe; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6); }
+.buttonDanger { background: linear-gradient(180deg, #a21522 0%, #4d060d 100%) padding-box, linear-gradient(135deg, #ff9ea0, #a21522 45%, #4d060d) border-box; color: #fff1f0; }
+.buttonSmall { min-height: 38px; padding: 5px 11px; font-size: 0.88rem; }
+.choice { min-width: 48px; }
+.choiceOn { background: linear-gradient(180deg, #2b8f8c 0%, #0f4a4c 100%) padding-box, linear-gradient(135deg, #c8fffb, #2b8f8c 45%, #0f4a4c) border-box; color: #f2fffe; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ===== 3. The table / Стол ===== */
+.deck { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; max-width: 1420px; margin: 0 auto; scroll-margin-top: 8px; }
+.panel { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 10px 14px 12px; border: 1px solid transparent; border-radius: 6px; background: var(--plate) padding-box, var(--steel-edge) border-box; }
+.panelTitle { margin: 0; color: var(--ink); font: 700 1.05rem/1.25 var(--panel-font); unicode-bidi: plaintext; }
+.hint { margin: 0; color: var(--dim); font-size: 0.92rem; line-height: 1.4; }
+.tray { min-height: 132px; }
+.trayYours { background: var(--plate) padding-box, linear-gradient(135deg, #d8fffc, var(--lamp) 30%, #14494a 70%, var(--lamp)) border-box; box-shadow: 0 0 26px rgba(95, 212, 208, 0.16); }
+.trayHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.trayYours .panelTitle { color: var(--lamp); }
+.trayLine { margin: 0; min-height: 1.35em; color: var(--gold); font-size: 0.92rem; line-height: 1.35; unicode-bidi: plaintext; }
+.prompt { margin: 0; font-size: 1.02rem; line-height: 1.4; }
+
+/* ===== 4. Seats and sectors: the colours / Места и сектора: цвета ===== */
+.seat0 { --seat: #ffb54a; }
+.seat1 { --seat: #5fd4d0; }
+.seat2 { --seat: #b78bff; }
+.seat3 { --seat: #8fd15f; }
+.seat4 { --seat: #ff7fa8; }
+.seat5 { --seat: #a9c3ff; }
+.scrapyard { --tone: #d98246; }
+.cryoprison { --tone: #83c9ea; }
+.wrecks { --tone: #a692dd; }
+.plasma { --tone: #ff8a3d; }
+.biolab { --tone: #93cc4f; }
+.pleasure { --tone: #ee68a8; }
+.flagship { --tone: #ecc665; }
+.gate { --tone: #6fe0dc; }
+.chance { --tone: #ff5257; }
+.infection { --tone: #a6e04a; }
+.due, .cruiser, .spaceport { --tone: #b9c6c8; }
+.corner { --tone: #e4ecec; }
+
+/* ===== 5. The players / Игроки ===== */
+.players { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; min-width: 0; }
+.player {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 6px 10px 6px 6px;
+    border: 1px solid #2b373c;
+    border-inline-start: 4px solid var(--seat);
+    border-radius: 6px;
+    background: var(--plate);
+    transition: box-shadow 0.2s ease;
+}
+.playerLit { border-color: var(--seat); box-shadow: 0 0 18px color-mix(in srgb, var(--seat) 40%, transparent); }
+.playerOut { opacity: 0.5; filter: grayscale(1); }
+.face { width: var(--portrait); }
+.portrait { display: block; width: var(--portrait); aspect-ratio: 1; padding: 0; border: 2px solid var(--seat); border-radius: 50%; background: #0a0f11; overflow: hidden; cursor: pointer; }
+.portrait img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+.playerText { display: grid; gap: 3px; min-width: 0; }
+/* [EN] A long name takes a second line: nobody at the table is cut to «Hunter Kra…». [RU] Длинное имя занимает вторую строку: никого за столом не обрезают до «Охотник Крак…». */
+.playerName { min-width: 0; margin: 0; color: var(--ink); font-size: 0.9rem; font-weight: 700; line-height: 1.2; overflow-wrap: break-word; text-wrap: balance; }
+.playerSeal { display: inline-block; width: 13px; height: 13px; margin-inline-end: 6px; color: var(--seat); vertical-align: -1px; }
+.purse { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.credits { color: var(--gold); font-size: 1.08rem; }
+.capsules { display: inline-flex; align-items: center; gap: 2px; color: var(--lamp); }
+.capsuleSign { width: 16px; height: 16px; }
+.whole { display: inline-grid; color: var(--tone); }
+.wholeSign { width: 17px; height: 17px; }
+/* [EN] The change of a purse is named at the end of its line, over nothing. [RU] Изменение кошелька названо в конце его строки и ничего не закрывает. */
+.change { position: absolute; inset-block-start: 0; inset-inline-end: 0; z-index: 3; padding: 0 4px; border-radius: 3px; background: #0d1416; font-size: 0.95rem; white-space: nowrap; text-shadow: 0 1px 3px #000, 0 0 6px #000; pointer-events: none; animation: rise 2.2s ease-out forwards; }
+.changeUp { color: #9ff08a; }
+.changeDown { color: #ff8d8f; }
+@keyframes rise { 0% { opacity: 0; transform: translateY(8px); } 14% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; } }
+.capsules .change { inset-inline-end: 3.4em; }
+.flesh { position: relative; height: 15px; overflow: hidden; border-radius: 3px; background: #05080a; box-shadow: inset 0 0 0 1px #37454a; }
+.fleshFill { position: absolute; inset-block: 0; inset-inline-start: 0; background: linear-gradient(180deg, #c93340 0%, #7d0d18 100%); transition: inline-size 0.5s ease; }
+.fleshLow { background: repeating-linear-gradient(115deg, #ff5a5f 0 6px, #8d101c 6px 12px); }
+.fleshNumber { position: relative; display: block; color: #fff; font-size: 0.72rem; font-weight: 700; line-height: 15px; text-align: center; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.playerStatus { margin: 0; color: #ff9a9c; font-size: 0.8rem; line-height: 1.25; }
+.playerNote { margin: 0; color: var(--dim); font-size: 0.8rem; line-height: 1.25; }
+
+/* ===== 6. The board / Поле ===== */
+.boardFrame { width: 100%; min-width: 0; padding: 5px; border-radius: 8px; background: linear-gradient(135deg, #55666b 0%, #1b2327 30%, #3b494e 55%, #12181b 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 16px 40px rgba(0, 0, 0, 0.7); }
+.board {
+    position: relative;
+    container: board / inline-size;
+    display: grid;
+    grid-template: minmax(0, 1.3fr) repeat(7, minmax(0, 1fr)) minmax(0, 1.3fr) / minmax(0, 1.3fr) repeat(7, minmax(0, 1fr)) minmax(0, 1.3fr);
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 4px;
+    background: #05080a;
+    /* [EN] The ring keeps its direction in Hebrew too: clockwise from the top left. [RU] Кольцо сохраняет направление и на иврите: по часовой от левого верхнего угла. */
+    direction: ltr;
+}
+.square {
+    --strip: 11%;
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    justify-items: center;
+    align-items: center;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #070b0d;
+    border-radius: 0;
+    background: linear-gradient(160deg, #2f3b40 0%, #1d262a 55%, #151c1f 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+}
+.square:hover { filter: brightness(1.25); z-index: 1; }
+/* [EN] The strip of the sector looks at the heart of the station. [RU] Полоса сектора смотрит в сердце станции. */
+.square::before { content: ''; position: absolute; background: var(--tone); }
+.top::before { inset: auto 0 0; height: var(--strip); }
+.bottom::before { inset: 0 0 auto; height: var(--strip); }
+.left::before { inset: 0 0 0 auto; width: var(--strip); }
+.right::before { inset: 0 auto 0 0; width: var(--strip); }
+.corner::before, .due::before, .cruiser::before, .spaceport::before, .chance::before, .infection::before { display: none; }
+.corner { background: radial-gradient(circle at 50% 45%, #43545a 0%, #1e282c 70%, #141b1e 100%); }
+.chance { background: linear-gradient(160deg, #4a141a 0%, #23090c 100%); }
+.infection { background: linear-gradient(160deg, #2c3d16 0%, #131c0a 100%); }
+.sign { width: 58%; height: auto; max-height: 62%; color: var(--tone); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7)); }
+.squareName, .squarePrice { display: none; }
+/* [EN] Somebody's square glows with the owner's colour and carries the owner's seal. [RU] Чужая клетка светится цветом хозяина и несёт его печать. */
+.owned { background: linear-gradient(160deg, color-mix(in srgb, var(--seat) 40%, #1b2428) 0%, color-mix(in srgb, var(--seat) 16%, #12191c) 100%); }
+.seal { position: absolute; z-index: 1; width: 30%; max-width: 22px; color: var(--seat); }
+.top .seal { top: 3%; left: 4%; }
+.bottom .seal { bottom: 3%; left: 4%; }
+.left .seal, .right .seal { top: 4%; }
+.left .seal { left: 4%; }
+.right .seal { right: 4%; }
+.windows { position: absolute; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6%; }
+.top .windows { inset: auto 6% 0; height: 24%; }
+.bottom .windows { inset: 0 6% auto; height: 24%; }
+.left .windows { inset: 6% 0 6% auto; width: 24%; flex-direction: column; }
+.right .windows { inset: 6% auto 6% 0; width: 24%; flex-direction: column; }
+.window { flex: 0 1 20%; align-self: stretch; margin: 6% 0; border: 1px solid #1c1202; border-radius: 1px; background: linear-gradient(180deg, #fff6d2 0%, #ffc34d 100%); box-shadow: 0 0 5px rgba(255, 195, 77, 0.9); }
+.left .window, .right .window { margin: 0 6%; }
+.citadel { height: 130%; width: auto; padding: 1px; border-radius: 3px; background: #7a0b17; color: #fff2ee; box-shadow: 0 0 8px rgba(255, 60, 70, 0.9); }
+.left .citadel, .right .citadel { width: 130%; height: auto; }
+.pawned { background: repeating-linear-gradient(135deg, #0e1315 0 6px, #232c30 6px 12px); }
+.pawned .sign { opacity: 0.4; }
+.infected::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 25% 80%, rgba(166, 224, 74, 0.55) 0 12%, transparent 30%), radial-gradient(circle at 78% 30%, rgba(166, 224, 74, 0.45) 0 10%, transparent 28%); box-shadow: inset 0 0 0 2px #a6e04a; pointer-events: none; }
+.standing { filter: brightness(1.2); }
+.focused { z-index: 2; box-shadow: inset 0 0 0 3px var(--gold), 0 0 18px rgba(255, 206, 107, 0.75); animation: call 1.3s ease-in-out infinite; }
+@keyframes call { 50% { box-shadow: inset 0 0 0 3px var(--gold), 0 0 30px rgba(255, 206, 107, 1); } }
+.boardPicking .square { box-shadow: inset 0 0 0 2px var(--lamp); }
+
+/* [EN] The names come when there is room for them: a board from 640 px. [RU] Названия появляются, когда для них есть место: поле от 640 px. */
+@container board (min-width: 640px) {
+    .square { grid-template-rows: minmax(0, 1fr) auto; }
+    .top { padding: 3% 2% 13%; }
+    .bottom { padding: 13% 2% 3%; }
+    .left { padding: 2% 13% 2% 2%; }
+    .right { padding: 2% 2% 2% 13%; }
+    .corner { padding: 6%; }
+    .sign { width: auto; height: 100%; max-height: 38px; }
+    .corner .sign { max-height: 58px; }
+    .squareName { display: block; width: 100%; color: var(--ink); font-size: clamp(0.6rem, 1.36cqi, 0.75rem); font-weight: 650; line-height: 1.12; text-align: center; overflow-wrap: anywhere; }
+    .corner .squareName { font-size: clamp(11px, 1.6cqi, 14px); }
+    .squarePrice { position: absolute; display: block; color: var(--gold); font-size: clamp(0.6rem, 1.36cqi, 0.75rem); font-weight: 700; line-height: 1; }
+    .top .squarePrice { top: 5%; right: 6%; }
+    .bottom .squarePrice { bottom: auto; top: 16%; right: 6%; }
+    /* [EN] The seal goes up here: the name stands below. [RU] Печать здесь уходит наверх: внизу стоит название. */
+    .bottom .seal { top: 14%; bottom: auto; }
+    /* [EN] The lit windows keep to the strip of the sector, the citadel stands in the upper corner across from the seal: the name stays free. [RU] Горящие окна держатся полосы сектора, цитадель стоит в верхнем углу напротив печати: название остаётся свободным. */
+    .top .windows, .bottom .windows { height: calc(var(--strip) + 3px); }
+    .left .windows, .right .windows { width: calc(var(--strip) + 3px); }
+    .square .tower { display: block; width: 22px; height: 22px; }
+    .top .tower { inset: 4% 4% auto auto; }
+    .bottom .tower { inset: 15% 4% auto auto; }
+    .left .tower { inset: 5% calc(var(--strip) + 4px) auto auto; }
+    .right .tower { inset: 5% auto auto calc(var(--strip) + 4px); }
+    .square .citadel { display: block; width: 100%; height: 100%; }
+    .infected .squareName { position: relative; z-index: 1; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+    .left .squarePrice { top: 5%; left: 6%; }
+    .right .squarePrice { top: 5%; right: 6%; }
+}
+
+/* ===== 7. The tokens / Фишки ===== */
+/* [EN] Every token brings its own place (RentBoard.tsx); these are only the values before that. [RU] Своё место каждая фишка приносит сама (RentBoard.tsx); здесь только значения до того. */
+.tokens { --x: 50%; --y: 50%; --w: 6%; --named-x: 50%; --named-y: 50%; --named-w: 5%; position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.token {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--w);
+    aspect-ratio: 1;
+    border: clamp(2px, 0.35cqi, 3px) solid var(--seat);
+    border-radius: 50%;
+    background: #0a0f11;
+    box-shadow: 0 3px 7px rgba(0, 0, 0, 0.85), 0 0 0 1px #000;
+    overflow: hidden;
+    transform: translate(-50%, -50%);
+    transition: left 0.14s linear, top 0.14s linear, width 0.2s ease;
+}
+/* [EN] On a board with names a token stands above the name of its square. [RU] На поле с названиями фишка стоит над названием своей клетки. */
+@container board (min-width: 640px) {
+    .token { left: var(--named-x); top: var(--named-y); width: var(--named-w); }
+}
+.token img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 16%; }
+.tokenLit { z-index: 1; box-shadow: 0 0 0 2px #000, 0 0 16px 3px var(--seat); }
+.tokenCorpse img { filter: grayscale(1) brightness(0.8); }
+
+/* ===== 8. The heart of the station / Сердце станции ===== */
+.centre { position: relative; grid-area: 2 / 2 / 9 / 9; container: centre / inline-size; overflow: hidden; background: #020304; direction: inherit; }
+.heart { position: absolute; inset: -6%; width: 112%; max-width: none; height: 112%; object-fit: cover; }
+.round, .line { position: absolute; left: 50%; margin: 0; transform: translateX(-50%); border: 1px solid #45555b; border-radius: 4px; background: rgba(6, 10, 12, 0.9); text-align: center; }
+.round { top: 10.5%; padding: 3px 12px; color: var(--ink); font-size: clamp(11px, 2.6cqi, 15px); font-weight: 700; white-space: nowrap; }
+.line { bottom: 4%; width: max-content; max-width: 66%; min-height: 1.5em; padding: 5px 12px; color: var(--gold); font-size: clamp(12px, 2.5cqi, 15px); font-weight: 650; line-height: 1.3; text-wrap: balance; }
+.line:empty { display: none; }
+.gauge { position: absolute; left: 50%; top: 50%; width: 38%; aspect-ratio: 1; transform: translate(-50%, -50%); }
+.gauge svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+.gaugeTrack, .gaugeFill { fill: none; stroke-width: 6; }
+.gaugeTrack { stroke: rgba(4, 12, 13, 0.72); }
+.gaugeFill { stroke: #d3121f; stroke-linecap: butt; transition: stroke-dasharray 0.8s ease; }
+.gaugeNumber { position: absolute; left: 50%; bottom: -2%; padding: 1px 9px; border: 1px solid #d3121f; border-radius: 10px; background: #160306; color: #ffdcdc; font-size: clamp(11px, 2.7cqi, 16px); font-weight: 750; line-height: 1.35; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+.dice { position: absolute; left: 50%; top: 22.5%; display: flex; gap: 2.4cqi; transform: translateX(-50%); }
+.die { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); width: 8.6cqi; aspect-ratio: 1; padding: 1.1cqi; border-radius: 1.4cqi; background: linear-gradient(145deg, #f3ead6 0%, #cfc0a0 60%, #a18f6c 100%); box-shadow: 0 0.7cqi 1.6cqi rgba(0, 0, 0, 0.7), inset 0 -0.4cqi 0.5cqi rgba(70, 40, 20, 0.5); transform: rotate(-7deg); }
+.dieSecond { transform: rotate(9deg); }
+.pip { place-self: center; width: 82%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #c81a28 0%, #5a0610 100%); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7); }
+.dieRolling { animation: tumble 0.7s cubic-bezier(0.2, 0.7, 0.3, 1); }
+@keyframes tumble { 0% { transform: translate(-60%, 160%) rotate(-560deg) scale(0.7); } 70% { transform: translate(8%, -14%) rotate(-30deg) scale(1.12); } }
+.drawn {
+    position: absolute;
+    left: 50%;
+    top: 47%;
+    z-index: 2;
+    display: grid;
+    justify-items: center;
+    gap: 1cqi;
+    width: min(70%, 380px);
+    padding: 3cqi 3.4cqi;
+    border: 2px solid var(--tone);
+    border-radius: 8px;
+    box-shadow: 0 0 0 4px rgba(4, 7, 8, 0.85), 0 14px 40px rgba(0, 0, 0, 0.85), 0 0 40px color-mix(in srgb, var(--tone) 35%, transparent);
+    color: var(--ink);
+    text-align: center;
+    transform: translate(-50%, -50%);
+    animation: turn 0.45s ease-out;
+}
+@keyframes turn { 0% { transform: translate(-50%, -50%) rotateY(88deg) scale(0.8); } }
+.drawnSign { width: 10cqi; max-width: 50px; color: var(--tone); }
+.drawnDeck { margin: 0; color: var(--tone); font-size: clamp(11px, 2.2cqi, 13px); font-weight: 700; }
+.drawnTitle { margin: 0; font-size: clamp(15px, 3.6cqi, 21px); font-weight: 750; line-height: 1.2; }
+.drawnText { margin: 0; font-size: clamp(0.78rem, 2.7cqi, 0.97rem); line-height: 1.38; }
+
+/* ===== 9. Your estates and the course of the game / Ваши владения и ход партии ===== */
+.estates { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.estate { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 4px 8px; border-inline-start: 4px solid var(--tone); border-radius: 4px; background: #0b1113; }
+.estateName { display: flex; align-items: center; gap: 8px; flex: 1 1 170px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+.estateName:hover b { text-decoration: underline; }
+.estateName span { display: grid; min-width: 0; line-height: 1.25; }
+.estateName small { color: var(--dim); font-size: 0.85rem; }
+.estateSign { flex: none; width: 24px; height: 24px; color: var(--tone); }
+.estateActions { display: flex; flex-wrap: wrap; gap: 6px; padding-block: 3px; }
+.lines { display: grid; gap: 3px; max-height: 240px; margin: 0; padding: 0; overflow-y: auto; list-style: none; font-size: 0.9rem; line-height: 1.35; }
+.lines li { padding-inline-start: 8px; border-inline-start: 3px solid var(--seat, #45555b); unicode-bidi: plaintext; text-align: start; }
+.lineButton { display: block; width: 100%; min-height: 26px; padding: 3px 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; unicode-bidi: plaintext; text-decoration: underline dotted #6d7f85; text-underline-offset: 3px; cursor: pointer; }
+.lineButton:hover { color: #fff; text-decoration-style: solid; }
+@media (pointer: coarse) {
+    .lines { max-height: 300px; }
+    .lineButton { min-height: 44px; }
+}
+
+/* ===== 10. The end / Конец ===== */
+.result { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: center; gap: 14px 24px; padding: 14px; }
+.resultArt { display: block; width: 100%; height: auto; border-radius: 4px; }
+.resultText { display: grid; justify-items: start; gap: 8px; }
+.resultLine { margin: 0; color: #fff; font-size: 1.4rem; font-weight: 700; line-height: 1.25; }
+.ranking { display: grid; gap: 5px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.ranking li { display: flex; align-items: center; gap: 8px; }
+.ranking b { margin-inline-start: auto; color: var(--gold); font-variant-numeric: tabular-nums; }
+
+/* ===== 11. Windows: the menu, a deed, the rules / Окна: меню, карточка клетки, правила ===== */
+.backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 14px; overflow-y: auto; background: rgba(2, 5, 6, 0.78); }
+.sheet { width: min(620px, 100%); padding: 18px 20px 20px; border: 1px solid transparent; border-radius: 8px; background: linear-gradient(180deg, #1d272b 0%, #0d1315 100%) padding-box, var(--steel-edge) border-box; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85); outline: none; }
+.menu { width: min(640px, 100%); }
+.rules { width: min(720px, 100%); }
+.menuTitle { margin: 0 0 8px; color: #ff6166; font-size: 1.6rem; font-weight: 750; line-height: 1.2; }
+.menuText { margin: 0 0 8px; line-height: 1.5; }
+.saved { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 10px 12px; border: 1px solid #2b8f8c; border-radius: 6px; background: rgba(43, 143, 140, 0.12); }
+.field { display: grid; gap: 7px; margin: 14px 0; }
+.fieldRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fieldRow .fieldLabel { min-width: 90px; }
+.fieldLabel { color: var(--ink); font-size: 1rem; font-weight: 700; }
+.heroRow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.heroName { flex: 1 1 130px; min-width: 0; font-size: 1.15rem; font-weight: 700; }
+.menuActions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.menuActions .button { flex: 1 1 150px; }
+.menuActions .buttonMain { flex: 1 1 100%; min-height: 52px; font-size: 1.1rem; }
+.deed { display: grid; gap: 10px; width: min(430px, 100%); border-top: 8px solid var(--tone); }
+.deed, .deed.corner { background: linear-gradient(180deg, #1d272b 0%, #0d1315 100%); }
+.deed::before { display: none; }
+.deedHead { display: flex; align-items: center; gap: 14px; }
+.deedSign { flex: none; width: 58px; height: 58px; color: var(--tone); }
+.deedName { margin: 0; font-size: 1.45rem; font-weight: 750; line-height: 1.15; }
+.deedSector { margin: 2px 0 0; color: var(--tone); font-weight: 650; }
+.deedStory { margin: 0; color: #d3dfe0; font-style: italic; line-height: 1.45; }
+.deedRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; }
+.deedRow b { display: inline-flex; align-items: center; gap: 6px; color: var(--seat, var(--gold)); }
+.deedNote { margin: 0; color: #ff9a9c; font-weight: 650; }
+.rents { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.rents caption { padding-bottom: 4px; color: var(--dim); font-size: 0.88rem; text-align: start; }
+.rents th, .rents td { padding: 3px 8px; border-bottom: 1px solid #2b373c; font-weight: 500; text-align: start; }
+.rents td { text-align: end; }
+.rentOn th, .rentOn td { background: color-mix(in srgb, var(--tone) 26%, transparent); color: #fff; font-weight: 750; }
+.rulesText { display: grid; gap: 14px; margin-bottom: 16px; }
+.rulesText p { margin: 5px 0 0; line-height: 1.5; }
+.rulesHead { margin: 0; color: var(--lamp); font-size: 1.1rem; font-weight: 700; }
+
+/* ===== 12. Computer: the board on the left, the rest beside it / Компьютер: поле слева, остальное рядом ===== */
+@media (min-width: 961px), (min-width: 561px) and (max-height: 520px) {
+    .deck {
+        --board: min(860px, calc(100vh - 28px), calc(100vw - 390px));
+        grid-template: 'result result' auto 'board tray' auto 'board players' auto 'board holdings' auto 'board course' 1fr / var(--board) minmax(0, 1fr);
+        align-items: start;
+        gap: 12px 16px;
+    }
+    .result { grid-area: result; }
+    .boardFrame { grid-area: board; }
+    .tray { grid-area: tray; }
+    .players { grid-area: players; }
+    .holdings { grid-area: holdings; }
+    .course { grid-area: course; }
+    .trayLine { display: none; }
+    /* [EN] The tray keeps its height, so the players below do not jump at every decision. [RU] Лоток держит высоту, чтобы игроки под ним не прыгали при каждом решении. */
+    .tray { min-height: 196px; }
+}
+
+/* ===== 13. Phone / Телефон ===== */
+@media (max-width: 960px) {
+    .line { display: none; }
+    .deck { max-width: 780px; }
+    /* [EN] The whole ring fits the screen in a low window too. [RU] Кольцо целиком помещается на экране и в низком окне. */
+    .boardFrame { width: min(100%, max(330px, calc(100svh - 16px))); margin-inline: auto; }
+}
+/* [EN] A phone on its side: the board as tall as the screen, the decision beside it. [RU] Телефон боком: поле высотой с экран, решение рядом с ним. */
+@media (min-width: 561px) and (max-width: 960px) and (max-height: 520px) {
+    .deck { --board: min(calc(100svh - 12px), calc(100vw - 300px)); max-width: none; gap: 8px 10px; }
+    .boardFrame { width: 100%; padding: 3px; }
+    .trayLine { display: block; }
+    .tray { min-height: 0; }
+    .players { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .room { --portrait: 38px; padding-inline: 8px; }
+    .player { gap: 7px; padding: 4px 6px 4px 4px; }
+    .playerName { font-size: 0.8rem; }
+    .credits { font-size: 1rem; }
+    .purse { gap: 0 8px; font-size: 0.92rem; }
+}
+@media (max-width: 600px) {
+    .room { --portrait: 40px; padding: 8px 6px 24px; }
+    .header { gap: 6px 10px; margin-bottom: 8px; }
+    .title { font-size: 1.75rem; }
+    .subtitle { display: none; }
+    .settings { gap: 6px; }
+    .settings .button { padding: 5px 10px; font-size: 0.92rem; }
+    .deck { gap: 8px; }
+    .players { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+    .player { gap: 7px; padding: 4px 6px 4px 4px; }
+    .playerName { font-size: 0.8rem; }
+    .credits { font-size: 1rem; }
+    .purse { gap: 0 8px; font-size: 0.92rem; }
+    .boardFrame { padding: 3px; }
+    .board { aspect-ratio: 0.94; }
+    .panel { padding: 9px 10px 10px; }
+    .backdrop { place-items: end center; padding: 40px 0 0; }
+    .sheet { width: 100%; padding: 16px 14px 20px; border-radius: 14px 14px 0 0; }
+    .drawn { width: 88%; }
+}
+
+@media (max-width: 360px) {
+    .playerName { font-size: 0.74rem; }
+    .playerSeal { width: 11px; height: 11px; margin-inline-end: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .token, .gaugeFill, .fleshFill, .button, .square, .player { transition: none; }
+    .focused, .dieRolling, .drawn, .change { animation: none; }
+}
