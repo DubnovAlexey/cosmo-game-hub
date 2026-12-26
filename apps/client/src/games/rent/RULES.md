@@ -18,11 +18,12 @@ The rules as Cosmo Game Hub plays them. One file, five languages; the words and 
 ### Коротко
 
 - Бросайте кубики, идите по кольцу, покупайте свободные клетки. Кто встал на вашу клетку, тот платит.
-- Побеждает последний свободный игрок. Если вышли круги или станция рухнула — самый богатый: считаются кредиты, плазма, владения и постройки.
+- Побеждает последний свободный игрок. Если вышли круги или станция рухнула — самый богатый из свободных: считаются кредиты, плазма, владения и постройки.
+- Лучше всего играть вчетвером: в долгой партии впятером и вшестером первый за столом выигрывает чаще последнего.
 
 ### Три кошелька
 
-- Кредиты: на старте 1200, за каждый проход шлюза +150.
+- Кредиты: на старте 1200, за каждый проход шлюза +150. Кто ходит позже, начинает богаче: +30 за каждое место.
 - Капсулы плазмы: на старте 1. Нужны для цитадели и для заражения. Чем больше больна станция, тем они дороже.
 - Плоть: на старте 100 %. Каждый проход шлюза сжигает 5 %. Когда кончились деньги, 10 % плоти продают за 150 кредитов.
 
@@ -43,11 +44,13 @@ The rules as Cosmo Game Hub plays them. One file, five languages; the words and 
 
 - За капсулу плазмы можно заразить свой целый сектор. Гости платят там плотью, а не кредитами.
 - Довели гостя до 0 % плоти — он становится вашим трупом-должником.
-- Станция заражается сама: +1 % за круг, +2 % за карту «Заражение», +4 % за заражённый сектор. На 100 % она рушится.
+- Станция заражается сама: +1 % за круг, +2 % за карту «Заражение», +4 % за заражённый сектор. На 100 % она рушится сразу; кто в этот миг должен, сначала расплачивается.
 
 ### Труп-должник
 
-- Не смогли заплатить игроку — он забирает кошелёк и вас. Труп ходит дальше, но все его доходы уходят хозяину, и покупать он не может.
+- Не смогли заплатить игроку — он забирает кредиты, капсулы и вас. Труп ходит дальше, но все его доходы уходят хозяину, и покупать он не может.
+- Труп победить не может, сколько бы ни накопил: в зачёт идут только свободные.
+- Хозяин и сам стал трупом? Что заработали его должники, остаётся у него: копит на выкуп.
 - Выкупить себя стоит 600 кредитов; просыпаетесь с 25 % плоти. Не смогли заплатить второй раз — выбываете.
 
 ### Особые клетки
@@ -120,11 +123,12 @@ The rules as Cosmo Game Hub plays them. One file, five languages; the words and 
 ### In short
 
 - Roll the dice, walk round the ring, buy free squares. Whoever stands on your square pays.
-- The last free player wins. If the rounds run out or the station collapses, the richest wins: credits, plasma, estates and buildings count.
+- The last free player wins. If the rounds run out or the station collapses, the richest of the free wins: credits, plasma, estates and buildings count.
+- Four is the best company: in a long game of five or six, the first at the table wins more often than the last.
 
 ### Three purses
 
-- Credits: 1200 at the start, +150 for every pass of the airlock.
+- Credits: 1200 at the start, +150 for every pass of the airlock. Whoever moves later starts richer: +30 for each seat.
 - Plasma capsules: 1 at the start. You need them for a citadel and for infecting. The sicker the station, the dearer they are.
 - Flesh: 100% at the start. Every pass of the airlock burns 5%. When the money is gone, 10% of flesh sells for 150 credits.
 
@@ -145,11 +149,13 @@ The rules as Cosmo Game Hub plays them. One file, five languages; the words and 
 
 - For a plasma capsule you may infect a whole sector of yours. Guests pay there in flesh, not in credits.
 - Drain a guest to 0% of flesh, and the guest becomes your debtor-corpse.
-- The station sickens by itself: +1% a round, +2% for an Infection card, +4% for an infected sector. At 100% it collapses.
+- The station sickens by itself: +1% a round, +2% for an Infection card, +4% for an infected sector. At 100% it collapses at once; whoever owes at that moment pays first.
 
 ### The debtor-corpse
 
-- If you cannot pay a player, the player takes your purse and you. A corpse walks on, but all its income goes to the master, and it cannot buy.
+- If you cannot pay a player, the player takes your credits, your capsules and you. A corpse walks on, but all its income goes to the master, and it cannot buy.
+- A corpse cannot win, however much it has saved: only the free count.
+- The master is a corpse too? Then whatever the debtors earn stays with the master and goes towards the ransom.
 - Buying yourself back costs 600 credits; you wake up with 25% of flesh. Fail to pay a second time, and you are out.
 
 ### Special squares
@@ -224,11 +230,12 @@ The rules as Cosmo Game Hub plays them. One file, five languages; the words and 
 ### בקצרה
 
 - הטילו קוביות, לכו לאורך הטבעת, קנו משבצות פנויות. מי שנעמד על משבצת שלכם, משלם.
-- מנצח השחקן החופשי האחרון. אם נגמרו הסבבים או שהתחנה קרסה, מנצח העשיר ביותר: סופרים קרדיטים, פלזמה, נכסים ומבנים.
+- מנצח השחקן החופשי האחרון. אם נגמרו הסבבים או שהתחנה קרסה, מנצח העשיר ביותר מבין החופשיים: סופרים קרדיטים, פלזמה, נכסים ומבנים.
+- הכי טוב לשחק בארבעה: במשחק ארוך של חמישה או שישה, הראשון בשולחן מנצח לעתים קרובות יותר מהאחרון.
 
 ### שלושה ארנקים
 
-- קרדיטים: 1200 בהתחלה, ⁦+150⁩ על כל מעבר במנעל.
+- קרדיטים: 1200 בהתחלה, ⁦+150⁩ על כל מעבר במנעל. מי שמשחק מאוחר יותר מתחיל עשיר יותר: ⁦+30⁩ על כל מקום בתור.
 - קפסולות פלזמה: 1 בהתחלה. צריך אותן למצודה ולהדבקה. ככל שהתחנה חולה יותר, הן יקרות יותר.
 - בשר: 100% בהתחלה. כל מעבר במנעל שורף 5%. כשנגמר הכסף, 10% בשר נמכרים ב־150 קרדיטים.
 
@@ -249,11 +256,13 @@ The rules as Cosmo Game Hub plays them. One file, five languages; the words and 
 
 - תמורת קפסולת פלזמה אפשר להדביק מגזר שלם שלכם. האורחים משלמים שם בבשר ולא בקרדיטים.
 - הורדתם אורח ל־0% בשר? הוא הופך לגווייה חייבת שלכם.
-- התחנה חולה מעצמה: ⁦+1%⁩ בכל סבב, ⁦+2%⁩ על קלף הדבקה, ⁦+4%⁩ על מגזר נגוע. ב־100% היא קורסת.
+- התחנה חולה מעצמה: ⁦+1%⁩ בכל סבב, ⁦+2%⁩ על קלף הדבקה, ⁦+4%⁩ על מגזר נגוע. ב־100% היא קורסת מיד; מי שחייב באותו רגע משלם קודם.
 
 ### גווייה חייבת
 
-- לא הצלחתם לשלם לשחקן? הוא לוקח את הארנק וגם אתכם. הגווייה ממשיכה ללכת, אבל כל ההכנסות שלה הולכות לבעלים, והיא לא יכולה לקנות.
+- לא הצלחתם לשלם לשחקן? הוא לוקח את הקרדיטים, את הקפסולות וגם אתכם. הגווייה ממשיכה ללכת, אבל כל ההכנסות שלה הולכות לבעלים, והיא לא יכולה לקנות.
+- גווייה לא יכולה לנצח, לא משנה כמה חסכה: סופרים רק את החופשיים.
+- גם הבעלים הפך לגווייה? מה שהחייבים שלו מרוויחים נשאר אצלו: הוא חוסך לפדיון.
 - לפדות את עצמכם עולה 600 קרדיטים; מתעוררים עם 25% בשר. מי שלא משלם בפעם השנייה, יוצא מהמשחק.
 
 ### משבצות מיוחדות
@@ -328,11 +337,12 @@ The rules as Cosmo Game Hub plays them. One file, five languages; the words and 
 ### En pocas palabras
 
 - Tira los dados, recorre el anillo, compra casillas libres. Quien cae en tu casilla, paga.
-- Gana el último jugador libre. Si se acaban las rondas o cae la estación, gana el más rico: cuentan los créditos, el plasma, las propiedades y las obras.
+- Gana el último jugador libre. Si se acaban las rondas o cae la estación, gana el más rico de los libres: cuentan los créditos, el plasma, las propiedades y las obras.
+- Lo mejor es jugar entre cuatro: en una partida larga de cinco o seis, el primero de la mesa gana más a menudo que el último.
 
 ### Tres monederos
 
-- Créditos: 1200 al empezar y +150 por cada paso por la esclusa.
+- Créditos: 1200 al empezar y +150 por cada paso por la esclusa. Quien juega más tarde empieza más rico: +30 por cada puesto.
 - Cápsulas de plasma: 1 al empezar. Hacen falta para la ciudadela y para infectar. Cuanto más enferma está la estación, más caras son.
 - Carne: 100 % al empezar. Cada paso por la esclusa quema un 5 %. Cuando no queda dinero, un 10 % de carne se vende por 150 créditos.
 
@@ -353,11 +363,13 @@ The rules as Cosmo Game Hub plays them. One file, five languages; the words and 
 
 - Por una cápsula de plasma puedes infectar un sector entero tuyo. Allí los huéspedes pagan con carne, no con créditos.
 - Si dejas a un huésped al 0 % de carne, pasa a ser tu cadáver deudor.
-- La estación enferma sola: +1 % por ronda, +2 % por carta de Infección, +4 % por sector infectado. Al 100 % se derrumba.
+- La estación enferma sola: +1 % por ronda, +2 % por carta de Infección, +4 % por sector infectado. Al 100 % se derrumba en el acto; quien deba algo en ese momento paga primero.
 
 ### El cadáver deudor
 
-- Si no puedes pagar a un jugador, se queda con tu bolsa y contigo. El cadáver sigue andando, pero todo lo que gana es de su dueño, y no puede comprar.
+- Si no puedes pagar a un jugador, se queda con tus créditos, tus cápsulas y contigo. El cadáver sigue andando, pero todo lo que gana es de su dueño, y no puede comprar.
+- Un cadáver no puede ganar, por mucho que ahorre: solo cuentan los libres.
+- ¿El dueño también acabó de cadáver? Lo que ganan sus deudores se queda con él: ahorra para su rescate.
 - Comprar tu libertad cuesta 600 créditos; despiertas con un 25 % de carne. Si fallas por segunda vez, quedas fuera.
 
 ### Casillas especiales
@@ -430,11 +442,12 @@ The rules as Cosmo Game Hub plays them. One file, five languages; the words and 
 ### En bref
 
 - Lancez les dés, faites le tour de l’anneau, achetez les cases libres. Qui tombe sur votre case paie.
-- Le dernier joueur libre gagne. Si les tours sont écoulés ou si la station s’effondre, c’est le plus riche : on compte les crédits, le plasma, les propriétés et les bâtiments.
+- Le dernier joueur libre gagne. Si les tours sont écoulés ou si la station s’effondre, c’est le plus riche des joueurs libres : on compte les crédits, le plasma, les propriétés et les bâtiments.
+- L’idéal est de jouer à quatre : dans une longue partie à cinq ou à six, le premier de la table gagne plus souvent que le dernier.
 
 ### Trois bourses
 
-- Crédits : 1200 au départ, +150 à chaque passage du sas.
+- Crédits : 1200 au départ, +150 à chaque passage du sas. Qui joue plus tard commence plus riche : +30 par place.
 - Capsules de plasma : 1 au départ. Il en faut pour la citadelle et pour infecter. Plus la station est malade, plus elles sont chères.
 - Chair : 100 % au départ. Chaque passage du sas en brûle 5 %. Quand il n’y a plus d’argent, 10 % de chair se vendent 150 crédits.
 
@@ -455,11 +468,13 @@ The rules as Cosmo Game Hub plays them. One file, five languages; the words and 
 
 - Pour une capsule de plasma, vous pouvez infecter un secteur entier à vous. Les visiteurs y paient en chair, pas en crédits.
 - Un visiteur vidé jusqu’à 0 % de chair devient votre cadavre débiteur.
-- La station tombe malade toute seule : +1 % par tour, +2 % par carte Infection, +4 % par secteur infecté. À 100 %, elle s’effondre.
+- La station tombe malade toute seule : +1 % par tour, +2 % par carte Infection, +4 % par secteur infecté. À 100 %, elle s’effondre aussitôt ; qui doit quelque chose à ce moment paie d’abord.
 
 ### Le cadavre débiteur
 
-- Si vous ne pouvez pas payer un joueur, il prend votre bourse et vous avec. Le cadavre continue de marcher, mais tous ses revenus vont à son maître, et il ne peut rien acheter.
+- Si vous ne pouvez pas payer un joueur, il prend vos crédits, vos capsules et vous avec. Le cadavre continue de marcher, mais tous ses revenus vont à son maître, et il ne peut rien acheter.
+- Un cadavre ne peut pas gagner, même avec un gros magot : seuls les joueurs libres comptent.
+- Le maître est devenu cadavre à son tour ? Ce que gagnent ses débiteurs reste chez lui : il économise pour se racheter.
 - Se racheter coûte 600 crédits ; vous vous réveillez avec 25 % de chair. Au second impayé, vous êtes hors jeu.
 
 ### Cases spéciales

@@ -19,7 +19,7 @@ import {
   AIRLOCK, ALIMONY_BUYOUT, ALIMONY_SHARE, BOARD, BOARD_SIZE, CITADEL, COLLAPSE, COURT_FLESH, COURT_SHARE, CRUISER_FIND,
   CRUISER_WOUND, DECKS, DEFAULT_OPTIONS, FLESH_PRICE, FLESH_STEP, GATE_RENT, GATE_SQUARES, HEAL, INFECTION_CURE,
   INFECTION_PER_CARD, INFECTION_PER_ROUND, INFECTION_PER_SECTOR, INFECTION_START, MODULE_PRICE, OWN_LAB_FEE, QUARANTINE,
-  QUARANTINE_BAIL, QUARANTINE_FLESH, RADIATION, RANSOM, REVIVED_BIO, SECTOR_SQUARES, SPACEPORT, START_BIO, START_PLASMA,
+  QUARANTINE_BAIL, QUARANTINE_FLESH, RADIATION, RANSOM, REVIVED_BIO, SEAT_BONUS, SECTOR_SQUARES, SPACEPORT, START_BIO, START_PLASMA,
   TAKEOVER_FACTOR, TELEPORT_PRICE, buyPlasmaPrice, infectedRent, plasmaRate, rentTable, sellPlasmaPrice,
   type CardEffect, type DeckId, type RentOptions,
 } from './rules.ts';
@@ -124,8 +124,8 @@ export function newRentGame(players: number, random: Random, options: RentOption
   if (players < 2 || players > 6) throw new Error('two to six players');
   return {
     options,
-    players: Array.from({ length: players }, () => ({
-      cash: options.startCash, plasma: START_PLASMA, bio: START_BIO, position: AIRLOCK, quarantine: null, passes: 0, corpse: null, liens: [], bankrupt: false,
+    players: Array.from({ length: players }, (_, seat) => ({
+      cash: options.startCash + SEAT_BONUS * seat, plasma: START_PLASMA, bio: START_BIO, position: AIRLOCK, quarantine: null, passes: 0, corpse: null, liens: [], bankrupt: false,
     })),
     owner: BOARD.map(() => null),
     level: BOARD.map(() => 0),
@@ -239,8 +239,8 @@ export function canPawn(state: RentState, square: number, player = state.turn): 
   if (state.owner[square] !== player || state.pawned[square] || !isOwnable(square)) return false;
   return sectorOf(square).every(other => state.level[other] === 0);
 }
-/** Redeeming costs the pawn money and a tenth more. */
-export const redeemPrice = (square: number): number => Math.ceil((priceOf(square) / 2) * 1.1);
+/** Redeeming costs the pawn money and a tenth more (whole numbers: 90 × 1.1 is 99.00000000000001 and would cost a credit more). */
+export const redeemPrice = (square: number): number => Math.ceil((priceOf(square) * 11) / 20);
 export function canRedeem(state: RentState, square: number, player = state.turn): boolean {
   return state.owner[square] === player && isFree(state, player) && state.pawned[square] && state.players[player].cash >= redeemPrice(square);
 }
@@ -249,13 +249,15 @@ export function canInfect(state: RentState, square: number, player = state.turn)
   return BOARD[square].kind === 'estate' && state.owner[square] === player && isFree(state, player) && ownsSector(state, square)
     && !state.infected[square] && state.players[player].plasma >= 1;
 }
-/** A raid: every other estate of the sector is the player's, this one has no module and no pawn. */
-export function canTakeOver(state: RentState, square: number, player = state.turn): boolean {
+/** A raid: every other estate of the sector is the player's, this one has no module and no pawn. The money is another question. */
+function isRaidTarget(state: RentState, square: number, player = state.turn): boolean {
   const owner = state.owner[square];
   if (!state.options.takeover || BOARD[square].kind !== 'estate' || owner === null || owner === player || !isFree(state, player)) return false;
   if (state.pawned[square] || state.level[square] > 0) return false;
-  return sectorOf(square).every(other => other === square || state.owner[other] === player) && state.players[player].cash >= takeoverPrice(square);
+  return sectorOf(square).every(other => other === square || state.owner[other] === player);
 }
+export const canTakeOver = (state: RentState, square: number, player = state.turn): boolean =>
+  isRaidTarget(state, square, player) && state.players[player].cash >= takeoverPrice(square);
 export const takeoverPrice = (square: number): number => priceOf(square) * TAKEOVER_FACTOR;
 export const totalOf = (debts: readonly Debt[]): number => debts.reduce((sum, debt) => sum + debt.amount, 0);
 /** The Inquisition Court's toll in credits for this player. */
@@ -329,9 +331,8 @@ function wound(work: Draft, player: number, percent: number, by: number | null):
   const me = work.players[player];
   if (me.corpse !== null) return;
   if (by === null) { me.bio = Math.max(1, me.bio - percent); return; }
-  me.bio -= percent;
-  if (me.bio <= 0) {
-    me.bio = 0;
+  me.bio = Math.max(0, me.bio - percent);
+  if (me.bio === 0) {
     me.corpse = by;
     work.log.push({ kind: 'corpse', player, master: by });
   }
@@ -372,10 +373,15 @@ function fly(state: RentState, work: Draft, to: number, teleport = false): void 
   work.log.push({ kind: 'move', player: state.turn, to, salary });
 }
 
-/** After a rent is settled on an estate: a raid may follow, then a bio-lab may heal. */
+/**
+ * After a rent is settled on an estate: a raid may follow, then a bio-lab may heal. A raid is offered also when the
+ * cash is short but pawns and modules would make it up: they may be sold in this phase, plasma and flesh may not.
+ */
 function afterRent(state: RentState, work: Draft, square: number): RentState {
   const current = settle(state, work, {});
-  if (canTakeOver(current, square)) return settle(state, work, { phase: { kind: 'takeover', square } });
+  const me = current.players[state.turn];
+  const within = liquidValue(current, state.turn) - fleshLeft(me) - me.plasma * sellPlasmaPrice(current.infection);
+  if (isRaidTarget(current, square) && within >= takeoverPrice(square)) return { ...current, phase: { kind: 'takeover', square } };
   return labOrNext(state, work, square);
 }
 function labOrNext(state: RentState, work: Draft, square: number): RentState {
@@ -400,7 +406,7 @@ function land(state: RentState, work: Draft, gateDouble = false): RentState {
     // [EN] An infected sector takes flesh, not credits — from anybody who still has flesh to give.
     // [RU] Заражённый сектор берёт плоть, а не кредиты, — с любого, у кого ещё есть плоть.
     if (work.infected[square] && work.players[me].corpse === null) {
-      const percent = infectedRent(amount);
+      const percent = Math.min(work.players[me].bio, infectedRent(amount));
       work.log.push({ kind: 'rent', player: me, owner, square, amount: percent, flesh: true });
       wound(work, me, percent, owner);
       return afterRent(state, work, square);
@@ -530,10 +536,25 @@ const rollDice = (random: Random): [number, number] => [1 + Math.floor(random() 
 const MANAGING: ReadonlySet<Phase['kind']> = new Set<Phase['kind']>(['roll', 'quarantine', 'buy', 'takeover', 'lab', 'market', 'cruiser', 'spaceport', 'court', 'debt', 'end']);
 
 /**
+ * [EN] The game is won at once, not at the end of the turn: one free player is left, or the station is at 100 %.
+ *      Only a debt already on the table comes first — otherwise the collapse would forgive it, and the debtor could
+ *      win with money that belongs to others. [RU] Партия выиграна сразу, а не в конце хода: остался один свободный
+ *      или станция заражена на 100 %. Раньше конца только долг, который уже на столе: иначе крушение его простило бы,
+ *      и должник мог бы выиграть на чужие деньги.
+ */
+const isDecided = (state: RentState): boolean =>
+  state.phase.kind !== 'over' && state.phase.kind !== 'debt' && (state.infection >= COLLAPSE || free(state).length <= 1);
+
+/**
  * Takes one decision of the player whose decision is awaited (`actor`). Throws on a decision that is not allowed
  * now, so a bug never passes silently. `random` throws the dice when the action does not bring them.
  */
 export function act(state: RentState, action: RentAction, random: Random): RentState {
+  const next = decide(state, action, random);
+  return isDecided(next) ? finishTurn(next) : next;
+}
+
+function decide(state: RentState, action: RentAction, random: Random): RentState {
   const phase = state.phase;
   const fail: (why: string) => never = why => { throw new Error(`${action.type}: ${why}`); };
   if (phase.kind === 'over') fail('the game is over');
@@ -583,7 +604,7 @@ export function act(state: RentState, action: RentAction, random: Random): RentS
     }
     case 'buyout': {
       if (!MANAGING.has(phase.kind) || phase.kind === 'debt') fail('not now');
-      if (!self.liens.includes(action.owner) || self.cash < ALIMONY_BUYOUT) fail('no such lien, or not enough credits');
+      if (!self.liens.includes(action.owner) || work.players[action.owner].bankrupt || self.cash < ALIMONY_BUYOUT) fail('no such lien, or not enough credits');
       self.cash -= ALIMONY_BUYOUT;
       work.players[action.owner].cash += ALIMONY_BUYOUT;
       self.liens = self.liens.filter(owner => owner !== action.owner);
@@ -673,7 +694,8 @@ export function act(state: RentState, action: RentAction, random: Random): RentS
         work.owner[phase.square] = leader;
       }
       work.log.push({ kind: 'auction', player: leader, square: phase.square, price: leader === null ? 0 : bid });
-      return settle(state, work, { phase: afterLanding(state) });
+      // [EN] The player on turn still stands here: a lab with an owner heals. [RU] Тот, чей ход, всё ещё стоит здесь: лаборатория с хозяином лечит.
+      return labOrNext(state, work, phase.square);
     }
     case 'takeover': {
       if (phase.kind !== 'takeover') return fail('nothing to take over');
@@ -796,11 +818,13 @@ export function act(state: RentState, action: RentAction, random: Random): RentS
       if (liquidValue(state, me) >= totalOf(phase.debts)) fail('the debt can still be paid');
       const creditor = phase.debts.find(debt => typeof debt.to === 'number')?.to;
       if (typeof creditor === 'number' && !corpse) {
-        // [EN] The first fall to a player: everything in the purse goes to the creditor, the rest of the debt is
-        //      forgiven — and the debtor becomes the creditor's Debtor-Corpse. [RU] Первое падение перед игроком: всё
-        //      из кошелька уходит кредитору, остаток долга прощён — а должник становится его Трупом-должником.
+        // [EN] The first fall to a player: the credits and the capsules go to the creditor, the rest of the debt is
+        //      forgiven — and the debtor becomes the creditor's Debtor-Corpse. [RU] Первое падение перед игроком:
+        //      кредиты и капсулы уходят кредитору, остаток долга прощён — а должник становится его Трупом-должником.
         work.players[creditor].cash += self.cash;
+        work.players[creditor].plasma += self.plasma;
         self.cash = 0;
+        self.plasma = 0;
         self.bio = 0;
         self.corpse = creditor;
         work.log.push({ kind: 'corpse', player: me, master: creditor });
@@ -833,8 +857,12 @@ function goBankrupt(work: Draft, player: number, heir: Payee): void {
   }
   Object.assign(me, { cash: 0, plasma: 0, passes: 0, bankrupt: true, liens: [] });
   work.log.push({ kind: 'bankrupt', player, to: heir });
-  // [EN] The corpses of a fallen master wake up free. [RU] Трупы павшего хозяина просыпаются свободными.
-  work.players.forEach(other => { if (other.corpse === player) { other.corpse = null; other.bio = REVIVED_BIO; } });
+  // [EN] The corpses of a fallen master wake up free, the patients of a fallen doctor owe nothing.
+  // [RU] Трупы павшего хозяина просыпаются свободными, пациенты павшего врача больше ничего не должны.
+  work.players.forEach(other => {
+    if (other.corpse === player) { other.corpse = null; other.bio = REVIVED_BIO; }
+    other.liens = other.liens.filter(owner => owner !== player);
+  });
 }
 // END 5
 
@@ -843,7 +871,7 @@ function goBankrupt(work: Draft, player: number, heir: Payee): void {
 const richest = (state: RentState, players: readonly number[]): number =>
   players.reduce((best, player) => (netWorth(state, player) > netWorth(state, best) ? player : best), players[0]);
 
-/** The turn passes to the next player still in the game; the station sickens every round; the game may end here. */
+/** The turn passes to the next player still in the game; the station sickens every round; the game may end here (in the round just played, not in the next one). */
 function finishTurn(state: RentState): RentState {
   const standing = free(state);
   if (standing.length <= 1) {
@@ -856,8 +884,8 @@ function finishTurn(state: RentState): RentState {
   const infection = Math.min(COLLAPSE, state.infection + (newRound ? INFECTION_PER_ROUND : 0));
   const ended = infection >= COLLAPSE || (state.options.roundLimit > 0 && round > state.options.roundLimit);
   if (ended) {
-    const log = infection >= COLLAPSE ? [...state.log, { kind: 'collapse' as const, round }] : state.log;
-    return { ...state, infection, round, log, phase: { kind: 'over' }, winner: richest(state, standing) };
+    const log = infection >= COLLAPSE ? [...state.log, { kind: 'collapse' as const, round: state.round }] : state.log;
+    return { ...state, infection, log, phase: { kind: 'over' }, winner: richest(state, standing) };
   }
   const phase: Phase = state.players[next].quarantine !== null ? { kind: 'quarantine' } : { kind: 'roll' };
   return { ...state, turn: next, round, infection, phase, dice: null, doubles: 0, again: false };

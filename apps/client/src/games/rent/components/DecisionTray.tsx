@@ -24,6 +24,8 @@ export const ChoiceButton: React.FC<ChoiceButtonProps> = ({ choice, locked, smal
 );
 
 interface DecisionTrayProps {
+    /** [EN] The screen is brought here when a decision is awaited. [RU] Сюда едет экран, когда ждут решения. */
+    readonly frame: React.Ref<HTMLElement>;
     /** [EN] null — it is not your decision now. [RU] null — сейчас решаете не вы. */
     readonly moment: Moment | null;
     readonly waiting: string;
@@ -37,7 +39,7 @@ interface DecisionTrayProps {
     readonly onStopPicking: () => void;
 }
 
-export const DecisionTray: React.FC<DecisionTrayProps> = ({ moment, waiting, line, locked, picking, fast, onFast, onPress, onStopPicking }) => {
+export const DecisionTray: React.FC<DecisionTrayProps> = ({ frame, moment, waiting, line, locked, picking, fast, onFast, onPress, onStopPicking }) => {
     const t = useRentTexts();
     const box = useRef<HTMLDivElement>(null);
     const byKeyboard = useRef(false);
@@ -48,7 +50,7 @@ export const DecisionTray: React.FC<DecisionTrayProps> = ({ moment, waiting, lin
         box.current?.querySelector<HTMLElement>('button:not(:disabled)')?.focus({ preventScroll: true });
     }, [moment, locked]);
     return (
-        <section className={`${styles.panel} ${styles.tray} ${moment && !locked ? styles.trayYours : ''}`} aria-label={t.table.yourTurn}>
+        <section ref={frame} className={`${styles.panel} ${styles.tray} ${moment && !locked ? styles.trayYours : ''}`} aria-label={t.table.yourTurn}>
             <div className={styles.trayHead}>
                 <h2 className={styles.panelTitle}>{moment ? t.table.yourTurn : waiting}</h2>
                 <button type="button" className={`${styles.button} ${styles.buttonSmall}`} aria-pressed={fast} onClick={() => onFast(!fast)}>{fast ? t.table.calmer : t.table.faster}</button>

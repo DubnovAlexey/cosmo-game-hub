@@ -100,6 +100,10 @@ export function framesOf(entries: readonly LogEntry[], start: PlaybackStart, opt
         positions[entry.player] = QUARANTINE;
         push(LINE_MS, entry);
         break;
+      case 'corpse':
+        // [EN] Your own fall comes with the rule about it: two sentences are not read in a second. [RU] О вашем падении сказано вместе с правилом: две фразы за секунду не прочесть.
+        push(entry.player === options.you ? CARD_MS.you : LINE_MS, entry);
+        break;
       default:
         push('player' in entry && entry.player === options.you && OWN.includes(entry.kind) ? OWN_MS : LINE_MS, entry);
     }

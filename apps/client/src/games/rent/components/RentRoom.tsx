@@ -91,13 +91,33 @@ export const RentRoom: React.FC<RentRoomProps> = ({ language, onLanguage, texts:
     const result = useRef<HTMLElement>(null);
     const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const seed = table?.seed;
-    useEffect(() => { if (seed !== undefined) deck.current?.scrollIntoView({ block: 'start', behavior: still() ? 'auto' : 'smooth' }); }, [seed]);
+    // [EN] The buttons are seen without scrolling: a phone with the bars of its browser is too low for the players, the
+    //      board and the tray together, so there the tray stands at the bottom edge. It is looked for again only when
+    //      another kind of decision comes: whoever builds from the list below is not thrown back after every module.
+    // [RU] Кнопки видны без прокрутки: телефон с панелями браузера слишком низок для игроков, поля и лотка сразу,
+    //      поэтому там лоток встаёт у нижнего края. Снова экран едет к нему, только когда решение сменило вид: того,
+    //      кто строит из списка ниже, не отбрасывает назад после каждого модуля.
+    const tray = useRef<HTMLElement>(null);
+    const placed = useRef<number | undefined>(undefined);
+    const asked = yours && shown && !play.busy ? `${shown.game.round} ${shown.game.phase.kind}` : null;
+    useEffect(() => {
+        if (seed === undefined || !deck.current || !tray.current) return;
+        const behavior = still() ? 'auto' : 'smooth';
+        if (placed.current === seed) {
+            if (asked !== null) tray.current.scrollIntoView({ block: 'nearest', behavior });
+            return;
+        }
+        placed.current = seed;
+        const fits = tray.current.getBoundingClientRect().bottom - deck.current.getBoundingClientRect().top <= window.innerHeight - 16;
+        if (fits) deck.current.scrollIntoView({ block: 'start', behavior });
+        else tray.current.scrollIntoView({ block: 'end', behavior });
+    }, [seed, asked]);
     useEffect(() => { if (ending !== null) result.current?.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' }); }, [ending]);
 
     const start = (settings: RentSettings, heroes: readonly RentHeroId[]) => { play.begin(settings, heroes); setMenuOpen(false); };
     const resume = (save: RentSave) => { play.resume(save); setMenuOpen(false); };
     const openMenu = () => { setSaved(loadRentSave()); setDeed(null); setMenuOpen(true); };
-    const savedTime = play.savedAt !== null ? new Date(play.savedAt).toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' }) : null;
+    const savedTime = new Date(play.savedAt ?? 0).toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' });
 
     const standings = table && ending !== null ? ranking(table.game, ending === 'resigned') : [];
     const rival = standings.find(place => place.player !== YOU)?.player ?? 1;
@@ -118,7 +138,8 @@ export const RentRoom: React.FC<RentRoomProps> = ({ language, onLanguage, texts:
                         <LanguageSwitch value={language} onChange={onLanguage} label={t.header.language} className={styles.language} />
                         <button type="button" className={styles.button} onClick={() => setRulesOpen(true)}>{t.header.rules}</button>
                         <button type="button" className={styles.button} onClick={openMenu}>{t.header.menu}</button>
-                        {table && ending === null && savedTime && <span className={styles.savedAt}>{t.header.savedAt(savedTime)}</span>}
+                        {/* [EN] The line takes its place, unseen, before the first save: otherwise it pushes the table down while the screen is on its way. [RU] Строка ещё до первого сохранения занимает своё место, невидимая: иначе она сдвигает стол, пока экран к нему едет. */}
+                        {table && ending === null && <span className={styles.savedAt} style={{ visibility: play.savedAt === null ? 'hidden' : undefined }}>{t.header.savedAt(savedTime)}</span>}
                     </div>
                 </header>
 
@@ -132,10 +153,10 @@ export const RentRoom: React.FC<RentRoomProps> = ({ language, onLanguage, texts:
                                     {(ending === 'won' || ending === 'lost') && <p className={styles.hint}>{reason}</p>}
                                     <h2 className={styles.panelTitle}>{t.result.ranking}</h2>
                                     <ol className={styles.ranking}>
-                                        {standings.map(({ player, worth }) => (
+                                        {standings.map(({ player, worth, corpse }) => (
                                             <li key={player} className={styles[`seat${player}`]}>
                                                 <Seal seat={player} className={styles.playerSeal} />
-                                                <span>{player === YOU ? t.table.you : who(player).name}</span>
+                                                <span>{player === YOU ? t.table.you : who(player).name}{corpse && <small>{t.result.notFree}</small>}</span>
                                                 <b>{worth}</b>
                                             </li>
                                         ))}
@@ -151,7 +172,7 @@ export const RentRoom: React.FC<RentRoomProps> = ({ language, onLanguage, texts:
                             <BoardCentre shown={shown} line={line} />
                         </RentBoard>
                         {ending === null && (
-                            <DecisionTray moment={moment} waiting={waiting} line={line} locked={play.busy} picking={picking} fast={play.fast} onFast={play.setFast} onPress={press} onStopPicking={() => setPicking(false)} />
+                            <DecisionTray frame={tray} moment={moment} waiting={waiting} line={line} locked={play.busy} picking={picking} fast={play.fast} onFast={play.setFast} onPress={press} onStopPicking={() => setPicking(false)} />
                         )}
                         <Holdings game={shown.game} yours={yours} locked={play.busy} onChoice={press} onOpen={setDeed} />
                         <section className={`${styles.panel} ${styles.course}`} aria-label={t.log.title}>

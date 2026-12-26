@@ -7,12 +7,12 @@
 //      каждую включённую кнопку из тысяч позиций в движок и проверяют, что он её принимает и что она делает то, что
 //      на ней написано.
 import {
-  ALIMONY_BUYOUT, BID_STEP, BOARD, CITADEL, COURT_FLESH, CRUISER_FIND, CRUISER_WOUND, FLESH_PRICE, FLESH_STEP, HEAL, OWN_LAB_FEE,
-  QUARANTINE_BAIL, QUARANTINE_FLESH, RANSOM, SPACEPORT, TELEPORT_PRICE, buyPlasmaPrice, canBuild, canInfect, canPawn, canRedeem, canSell,
-  canTakeOver, courtToll, liquidValue, modulePrice, priceOf, redeemPrice, rentTable, GATE_RENT, sellPlasmaPrice, takeoverPrice, totalOf,
+  ALIMONY_BUYOUT, BID_STEP, BOARD, CITADEL, COLLAPSE, COURT_FLESH, CRUISER_FIND, CRUISER_WOUND, FLESH_PRICE, FLESH_STEP, HEAL, OWN_LAB_FEE,
+  QUARANTINE_BAIL, QUARANTINE_FLESH, RANSOM, SPACEPORT, START_BIO, TELEPORT_PRICE, buyPlasmaPrice, canBuild, canInfect, canPawn, canRedeem, canSell,
+  canTakeOver, courtToll, liquidValue, modulePrice, ownsSector, priceOf, redeemPrice, rentOf, sectorOf, sellPlasmaPrice, takeoverPrice, totalOf,
   type RentAction, type RentState,
 } from './engine/index.ts';
-import { squareName } from './describe.ts';
+import { squareName, squareTitle } from './describe.ts';
 import type { RentTexts, Who } from './i18n/types.ts';
 
 export interface Choice {
@@ -44,6 +44,37 @@ function freedom(game: RentState, me: number, t: RentTexts, who: (player: number
     .map(owner => choice(t.actions.buyout(who(owner), ALIMONY_BUYOUT), { type: 'buyout', owner }));
 }
 
+/** [EN] What the square changes on the board: it completes my sector or a rival's one; null — neither. [RU] Что клетка меняет на поле: закрывает мой сектор или сектор соперника; null — ни того, ни другого. */
+function stake(game: RentState, square: number, me: number, t: RentTexts, who: (player: number) => Who): string | null {
+  const cell = BOARD[square];
+  if (cell.kind !== 'estate') return null;
+  const owners = new Set(sectorOf(square).filter(other => other !== square).map(other => game.owner[other]));
+  const [owner] = owners;
+  if (owners.size !== 1 || owner === null || owner === undefined) return null;
+  return owner === me ? t.prompts.buyWhole(t.sectors[cell.sector]) : t.prompts.buyRival(t.sectors[cell.sector], who(owner));
+}
+const together = (...lines: readonly (string | null)[]): string | null => lines.filter(Boolean).join(' ') || null;
+
+/** [EN] The buttons of a debt that sell the estates: at most this many, the rest are in the list of the estates. [RU] Кнопки долга, которые продают владения: не больше стольких, остальные — в списке владений. */
+const DEBT_SALES = 3;
+/**
+ * [EN] The ways to raise the missing credits from the estates, right beside the debt: on a phone the list of the estates
+ *      is a screen lower. The cheapest one that covers the debt by itself comes first, a lone square before a whole
+ *      sector. [RU] Чем добрать недостающее из владений, прямо рядом с долгом: на телефоне список владений — экраном
+ *      ниже. Первым идёт самое дешёвое, что закроет долг само, и одиночная клетка раньше целого сектора.
+ */
+function debtSales(game: RentState, me: number, missing: number, t: RentTexts): Choice[] {
+  const ways = game.owner.flatMap((owner, square): { square: number; credits: number; type: 'sell' | 'pawn' }[] => {
+    if (owner !== me) return [];
+    if (canSell(game, square, me)) return [{ square, credits: Math.floor(modulePrice(square) / 2), type: 'sell' }];
+    return canPawn(game, square, me) ? [{ square, credits: Math.floor(priceOf(square) / 2), type: 'pawn' }] : [];
+  });
+  const enough = (credits: number): boolean => credits >= missing;
+  ways.sort((a, b) => Number(enough(b.credits)) - Number(enough(a.credits)) || Number(ownsSector(game, a.square)) - Number(ownsSector(game, b.square))
+    || (enough(a.credits) ? a.credits - b.credits : b.credits - a.credits));
+  return ways.slice(0, DEBT_SALES).map(({ square, credits, type }) => choice(t.actions.named(squareTitle(t, square), t.actions[type](credits)), { type, square }));
+}
+
 /** [EN] The moment of the player `me`, whose decision the game waits for. [RU] Момент игрока `me`, чьего решения ждёт игра. */
 export function momentOf(game: RentState, me: number, t: RentTexts, who: (player: number) => Who): Moment {
   const { phase } = game;
@@ -54,7 +85,7 @@ export function momentOf(game: RentState, me: number, t: RentTexts, who: (player
     case 'roll':
       return {
         prompt: player.corpse !== null ? prompts.corpse(who(player.corpse)) : game.doubles > 0 ? prompts.again : prompts.roll,
-        hint: null,
+        hint: corpse ? prompts.corpseRule(RANSOM) : null,
         choices: [choice(actions.roll, { type: 'roll' }, true, 'main'), ...freedom(game, me, t, who)],
       };
     case 'quarantine':
@@ -72,11 +103,12 @@ export function momentOf(game: RentState, me: number, t: RentTexts, who: (player
       };
     case 'buy': {
       const price = priceOf(phase.square);
-      const rent = BOARD[phase.square].kind === 'gate' ? GATE_RENT[1] : rentTable(price)[0];
+      // [EN] The rent as it will be with this owner: a whole sector doubles it, the gates count together. [RU] Рента, какой она станет у этого хозяина: целый сектор её удваивает, врата считаются вместе.
+      const rent = rentOf({ ...game, owner: game.owner.map((owner, square) => (square === phase.square ? me : owner)) }, phase.square);
       const missing = price - player.cash;
       return {
         prompt: prompts.buy(squareName(t, phase.square), price, rent),
-        hint: corpse ? prompts.buyCorpse : missing > 0 ? prompts.buyShort(missing) : null,
+        hint: corpse ? (game.options.auction ? prompts.buyCorpse : null) : together(stake(game, phase.square, me, t, who), missing > 0 ? prompts.buyShort(missing) : null),
         choices: [
           ...(corpse ? [] : [choice(actions.buy(price), { type: 'buy' }, missing <= 0, 'main')]),
           choice(game.options.auction ? actions.declineAuction : actions.decline, { type: 'decline' }, true, corpse ? 'main' : 'plain'),
@@ -86,7 +118,7 @@ export function momentOf(game: RentState, me: number, t: RentTexts, who: (player
     case 'auction':
       return {
         prompt: prompts.auction(squareName(t, phase.square), priceOf(phase.square)),
-        hint: prompts.auctionBid(phase.bid, phase.leader === null ? null : who(phase.leader)),
+        hint: together(prompts.auctionBid(phase.bid, phase.leader === null ? null : who(phase.leader)), stake(game, phase.square, me, t, who)),
         choices: [
           ...bidsOf(phase.bid, player.cash).map((amount, index) => choice(actions.bid(amount), { type: 'bid', amount }, true, index === 0 ? 'main' : 'plain')),
           choice(actions.pass, { type: 'pass' }),
@@ -97,15 +129,16 @@ export function momentOf(game: RentState, me: number, t: RentTexts, who: (player
       const price = takeoverPrice(phase.square);
       return {
         prompt: prompts.takeover(squareName(t, phase.square), who(game.owner[phase.square] ?? me), cell.kind === 'estate' ? t.sectors[cell.sector] : ''),
-        hint: null,
+        hint: player.cash < price ? prompts.buyShort(price - player.cash) : null,
         choices: [choice(actions.takeover(price), { type: 'takeover' }, canTakeOver(game, phase.square, me), 'main'), choice(actions.skip, { type: 'skip' })],
       };
     }
     case 'lab': {
       const owner = game.owner[phase.square] ?? me;
       const own = owner === me;
+      const healed = Math.min(HEAL, START_BIO - player.bio);
       return {
-        prompt: own ? prompts.labOwn(HEAL) : prompts.lab(who(owner), HEAL),
+        prompt: own ? prompts.labOwn(healed) : prompts.lab(who(owner), healed),
         hint: null,
         choices: [
           own ? choice(actions.healOwn(OWN_LAB_FEE), { type: 'heal' }, player.cash >= OWN_LAB_FEE, 'main') : choice(actions.healAlimony, { type: 'heal' }),
@@ -153,12 +186,14 @@ export function momentOf(game: RentState, me: number, t: RentTexts, who: (player
       const creditors = phase.debts.flatMap(debt => (typeof debt.to === 'number' ? [debt.to] : []));
       const lost = liquidValue(game, me) < total;
       const falls = creditors.length > 0 && !corpse;
+      const owed = creditors.length > 1 ? prompts.debtEach(phase.debts[0].amount, total) : prompts.debt(total, creditors.length === 1 ? who(creditors[0]) : null);
       return {
-        prompt: prompts.debt(total, creditors.length === 1 ? who(creditors[0]) : null),
-        hint: lost ? prompts.debtLost : missing > 0 ? prompts.debtShort(missing) : null,
+        prompt: game.infection >= COLLAPSE ? `${owed} ${prompts.debtLast}` : owed,
+        hint: lost ? together(prompts.debtLost, falls ? prompts.corpseRule(RANSOM) : null) : missing > 0 ? prompts.debtShort(missing) : null,
         choices: [
           choice(actions.pay(total), { type: 'pay' }, missing <= 0, 'main'),
           ...(lost || missing <= 0 ? [] : [
+            ...debtSales(game, me, missing, t),
             ...(player.plasma > 0 ? [choice(actions.sellPlasma(sellPlasmaPrice(game.infection)), { type: 'sellPlasma' } as const)] : []),
             ...(!corpse && player.bio > FLESH_STEP ? [choice(actions.sellFlesh(FLESH_STEP, FLESH_PRICE), { type: 'flesh' } as const, true, 'danger')] : []),
           ]),

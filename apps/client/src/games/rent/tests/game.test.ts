@@ -10,9 +10,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  AIRLOCK, BOARD, COLLAPSE, COURT, CRUISER, DECKS, DEFAULT_OPTIONS, FLESH_PRICE, GATE_SQUARES, HEAL, MARKET, QUARANTINE,
-  RADIATION, RANSOM, SECTORS, SECTOR_SQUARES, SPACEPORT, act, buyPlasmaPrice, canBuild, canPawn, courtToll, createRandom,
-  infectedRent, modulePrice, newRentGame, plasmaRate, priceOf, rentOf, rentTable, sellPlasmaPrice,
+  AIRLOCK, BOARD, CITADEL, COLLAPSE, COURT, CRUISER, DECKS, DEFAULT_OPTIONS, FLESH_PRICE, GATE_SQUARES, HEAL, MARKET, QUARANTINE,
+  RADIATION, RANSOM, SEAT_BONUS, SECTORS, SECTOR_SQUARES, SPACEPORT, START_PLASMA, act, buyPlasmaPrice, canBuild, canPawn, courtToll, createRandom,
+  infectedRent, modulePrice, newRentGame, plasmaRate, priceOf, redeemPrice, rentOf, rentTable, sellPlasmaPrice, takeoverPrice,
   type PlayerState, type RentAction, type RentState,
 } from '../engine/index.ts';
 
@@ -254,4 +254,101 @@ test('the end: the station collapses at full infection and the richest free play
   const last = go(withPlayer(lonely, 2, { corpse: 0, bio: 0 }), { type: 'end' });
   assert.equal(last.phase.kind, 'over');
   assert.equal(last.winner, 0);
+});
+
+test('the collapse never forgives a debt: it is settled first, then the riches are counted', () => {
+  // [EN] The second player has 770 credits and no capsule. The first one is worth 799 with the debt of 50 unpaid and less than 770 once it is paid.
+  // [RU] У второго 770 кредитов и ни одной капсулы. Первый стоит 799, пока не отдал долг в 50, и меньше 770, когда отдал.
+  const medbay = (cash: number): RentState => {
+    const game = withPlayer(withPlayer(setUp({}, [cash, 770]), 0, { position: 8, bio: 5 }), 1, { plasma: 0 });
+    return { ...deckWith(game, 'infection', 'medbay'), infection: COLLAPSE - 2 };
+  };
+  const short = go(medbay(49), roll(1, 2));
+  assert.equal(short.infection, COLLAPSE);
+  assert.equal(short.phase.kind, 'debt', 'the debt waits even on a falling station');
+  assert.throws(() => go(short, { type: 'pay' }), /not enough/);
+  const paid = go(short, { type: 'sellPlasma' }, { type: 'pay' });
+  assert.equal(paid.phase.kind, 'over', 'no more moves after the debt');
+  assert.equal(paid.players[0].cash, 49 + sellPlasmaPrice(COLLAPSE) - 50);
+  assert.equal(paid.winner, 1);
+  const enough = go(medbay(50), roll(1, 2));
+  assert.equal(enough.phase.kind, 'over');
+  assert.equal(enough.winner, 1, 'one credit more or less does not change the winner');
+  // [EN] «Patient zero» owes everybody: each gets the money before the end. [RU] «Нулевой пациент» должен всем: каждый получает деньги до конца партии.
+  const carrier = { ...deckWith(withPlayer(setUp({ 1: 0 }, [30, 100, 100]), 0, { position: 8, bio: 5, plasma: 0 }), 'infection', 'carrier'), infection: COLLAPSE - 1 };
+  const settled = go(carrier, roll(1, 2), { type: 'pawn', square: 1 }, { type: 'pay' });
+  assert.deepEqual(settled.players.map(player => player.cash), [30 + priceOf(1) / 2 - 50, 125, 125]);
+  assert.equal(settled.phase.kind, 'over');
+  // [EN] Who cannot pay at all falls, and the station falls after. [RU] Кто не может заплатить совсем, падает, а следом падает станция.
+  const broke = go({ ...carrier, owner: carrier.owner.map(() => null) }, roll(1, 2), { type: 'bankrupt' });
+  assert.equal(broke.phase.kind, 'over');
+  assert.equal(broke.players[0].corpse, 1);
+  assert.equal(broke.players[1].cash, 130);
+});
+
+test('the game stops at the moment it is won: no ransom, no second roll, no extra round', () => {
+  const [a, b] = SECTOR_SQUARES.scrapyard;
+  // [EN] The last but one free player falls with the ransom in the purse. [RU] Предпоследний свободный падает с деньгами на выкуп в кошельке.
+  const sick = { ...withPlayer(setUp({ [a]: 1, [b]: 1 }, [RANSOM, 100]), 0, { bio: 5 }), infected: setUp().infected.map((_, square) => square === a || square === b) };
+  const last = go(sick, roll(1, 2));
+  assert.equal(last.phase.kind, 'over');
+  assert.equal(last.winner, 1);
+  // [EN] A double at the full infection gives no second roll; the sector that fills the scale ends the game at once.
+  // [RU] Дубль при полном заражении не даёт второго броска; сектор, который заполнил шкалу, кончает партию сразу.
+  const double = go({ ...deckWith(at(setUp(), 0, 9), 'infection', 'insurance'), infection: COLLAPSE - 1 }, roll(1, 1));
+  assert.equal(double.phase.kind, 'over');
+  assert.equal(double.log.filter(entry => entry.kind === 'collapse').length, 1);
+  assert.equal(go({ ...setUp({ [a]: 0, [b]: 0 }), infection: COLLAPSE - 4 }, { type: 'infect', square: a }).phase.kind, 'over');
+  // [EN] A game of 20 rounds ends in round 20. [RU] Партия в 20 кругов кончается на круге 20.
+  const limited = { ...newRentGame(2, createRandom(3), { ...DEFAULT_OPTIONS, roundLimit: 20 }), round: 20, turn: 1, phase: { kind: 'end' as const } };
+  const over = go(limited, { type: 'end' });
+  assert.equal(over.phase.kind, 'over');
+  assert.equal(over.round, 20);
+});
+
+test('the prices are whole: a tenth more is a tenth more, not a credit above it', () => {
+  assert.equal(priceOf(GATE_SQUARES[0]), 180);
+  assert.equal(redeemPrice(GATE_SQUARES[0]), 99);
+  assert.equal(buyPlasmaPrice(20), 385);
+  for (let infection = 0; infection <= COLLAPSE; infection += 1) assert.equal(buyPlasmaPrice(infection), Math.ceil((plasmaRate(infection) * 11) / 10));
+});
+
+test('a fallen doctor takes no alimony, and a raid may be paid for with a pawn', () => {
+  const [lab] = SECTOR_SQUARES.biolab;
+  // [EN] The doctor goes bankrupt before the bank: the patient is free of the alimony. [RU] Врач разоряется перед банком: пациент свободен от алиментов.
+  const healed = withPlayer(withPlayer(setUp({}, [0, 1200, 1200]), 0, { bio: 5, plasma: 0, position: 0 }), 1, { liens: [0] });
+  const fallen = go(healed, roll(1, 3), { type: 'bankrupt' });
+  assert.equal(fallen.players[0].bankrupt, true);
+  assert.deepEqual(fallen.players[1].liens, []);
+  assert.throws(() => go({ ...withPlayer(fallen, 1, { liens: [0] }), turn: 1, phase: { kind: 'end' } }, { type: 'buyout', owner: 0 }), /no such lien/, 'an old save cannot pay the fallen either');
+  // [EN] 122 credits, the rent of 7, the raid of 140: the pawn of the first estate makes up the rest. [RU] 122 кредита, рента 7, рейд 140: недостающее даёт заклад первой клетки.
+  const [a, b] = SECTOR_SQUARES.scrapyard;
+  const raid = go(setUp({ [a]: 0, [b]: 1 }, [122, 1200, 1200]), roll(1, 2));
+  assert.equal(raid.phase.kind, 'takeover');
+  assert.throws(() => go(raid, { type: 'takeover' }), /cannot take/);
+  const taken = go(raid, { type: 'pawn', square: a }, { type: 'takeover' });
+  assert.equal(taken.owner[b], 0);
+  assert.equal(taken.players[0].cash, 122 - rentTable(priceOf(b))[0] + priceOf(a) / 2 - takeoverPrice(b));
+  assert.notEqual(go(setUp({ [a]: 0, [b]: 1 }, [100, 1200, 1200]), roll(1, 2)).phase.kind, 'takeover', 'no raid when even the pawn is not enough');
+  // [EN] A lab won at the auction heals like a bought one. [RU] Лаборатория, взятая с торгов, лечит так же, как купленная.
+  const won = go(withPlayer(at(setUp(), 0, lab - 3), 0, { bio: 50 }), roll(1, 2), { type: 'decline' }, { type: 'bid', amount: 10 }, { type: 'pass' }, { type: 'pass' });
+  assert.equal(won.owner[lab], 0);
+  assert.equal(won.phase.kind, 'lab');
+  assert.equal(go(won, { type: 'heal' }).players[0].bio, 50 + HEAL);
+});
+
+test('the purse of the fallen is the credits and the capsules: the creditor takes both', () => {
+  const lake = SECTOR_SQUARES.cryoprison[2];
+  const start: RentState = { ...setUp({ [lake]: 1 }, [30, 1200, 1200]), level: setUp().level.map((level, square) => (square === lake ? CITADEL : level)) };
+  const game = withPlayer(go(at(start, 0, lake - 4), roll(1, 3)), 0, { plasma: 1, bio: 5, passes: 1 });
+  assert.equal(game.phase.kind, 'debt');
+  const fallen = go(game, { type: 'bankrupt' });
+  assert.deepEqual([fallen.players[0].cash, fallen.players[0].plasma, fallen.players[0].corpse], [0, 0, 1]);
+  assert.deepEqual([fallen.players[1].cash, fallen.players[1].plasma], [1200 + 30, START_PLASMA + 1]);
+  assert.equal(fallen.players[0].passes, 1, 'a certificate is not money');
+});
+
+test('who moves later starts richer', () => {
+  const { players } = newRentGame(4, createRandom(1), DEFAULT_OPTIONS);
+  assert.deepEqual(players.map(player => player.cash - DEFAULT_OPTIONS.startCash), [0, 1, 2, 3].map(seat => seat * SEAT_BONUS));
 });

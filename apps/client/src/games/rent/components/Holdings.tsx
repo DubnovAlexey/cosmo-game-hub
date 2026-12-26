@@ -4,8 +4,8 @@
 //      при долге, когда некогда искать клетки по кольцу.
 import React from 'react';
 import { manageOf, type Choice } from '../choices';
-import { squareTitle } from '../describe';
-import { CITADEL, SECTORS, SECTOR_SQUARES, rentOf, type RentState } from '../engine/index.ts';
+import { labelled, squareTitle } from '../describe';
+import { CITADEL, SECTORS, SECTOR_SQUARES, infectedRent, rentOf, type RentState } from '../engine/index.ts';
 import { useRentTexts } from '../i18n';
 import { ChoiceButton } from './DecisionTray';
 import { Sign, signOf, toneOf } from './SquareIcon';
@@ -31,7 +31,7 @@ export const Holdings: React.FC<HoldingsProps> = ({ game, yours, locked, onChoic
                     {mine.map(square => {
                         const level = game.level[square];
                         const state = game.pawned[square] ? t.table.pawned : [
-                            level === CITADEL ? t.table.citadel : level > 0 ? t.table.modules(level) : '', game.infected[square] ? t.table.infected : '', `${t.table.rentTable}: ${rentOf(game, square)}`,
+                            level === CITADEL ? t.table.citadel : level > 0 ? t.table.modules(level) : '', game.infected[square] ? t.table.infectedRent(infectedRent(rentOf(game, square))) : labelled(t, t.table.rentTable, rentOf(game, square)),
                         ].filter(Boolean).join(' · ');
                         const manage = yours ? manageOf(game, square, 0, t) : [];
                         return (

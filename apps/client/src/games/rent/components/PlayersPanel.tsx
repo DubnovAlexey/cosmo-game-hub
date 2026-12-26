@@ -9,6 +9,7 @@ import { characterFacts } from '@shared/characters/roster';
 import type { CharacterTexts } from '@shared/characters/texts';
 import { CharacterFace } from '@shared/components/CharacterCard';
 import { mannerOf, type RentHeroId } from '../characters';
+import { labelled } from '../describe';
 import { SECTORS, SECTOR_SQUARES, type RentState } from '../engine/index.ts';
 import { useRentTexts, type RentTexts, type Who } from '../i18n';
 import { Seal, Sign } from './SquareIcon';
@@ -69,7 +70,7 @@ export const PlayersPanel: React.FC<PlayersPanelProps> = ({ game, company, peopl
                                 <span className={styles.capsules} title={t.resources.plasma}><Sign id="capsule" className={styles.capsuleSign} /><Purse value={state.plasma} /></span>
                                 {wholes.map(sector => <span key={sector} className={`${styles.whole} ${styles[sector]}`} title={t.sectors[sector]}><Sign id={sector} className={styles.wholeSign} /></span>)}
                             </p>
-                            <div className={styles.flesh} role="meter" aria-label={t.resources.bio} aria-valuemin={0} aria-valuemax={100} aria-valuenow={state.bio} title={`${t.resources.bio}: ${state.bio}%`}>
+                            <div className={styles.flesh} role="meter" aria-label={t.resources.bio} aria-valuemin={0} aria-valuemax={100} aria-valuenow={state.bio} title={labelled(t, t.resources.bio, `${state.bio}%`)}>
                                 <span className={`${styles.fleshFill} ${state.bio <= 30 ? styles.fleshLow : ''}`} style={{ inlineSize: `${state.bio}%` }} />
                                 <span className={styles.fleshNumber}>{state.bio}%</span>
                             </div>

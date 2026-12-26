@@ -63,16 +63,17 @@ export const games: Game[] = [
     },
     {
         // [EN] Our own trading board game, never a copy of a branded one: its name, board and cards are ours (Alexey
-        //      named it «Кровная рента», 11.11.2026). The engine is in games/rent; the table comes next.
+        //      named it «Кровная рента», 11.11.2026). The engine and the table are in games/rent.
         // [RU] Наша собственная торговая настольная игра, а не копия фирменной: название, поле и карты — наши (Алексей
-        //      назвал её «Кровная рента», 11.11.2026). Движок — в games/rent; стол — следующим.
+        //      назвал её «Кровная рента», 11.11.2026). Движок и стол — в games/rent.
         title: "Blood Rent",
         description: "Our own trading board game of cosmic horror: buy up the sectors of a dead station, pay rent in credits — or in flesh on infected sectors — and outlive thirty monsters before the station collapses.",
+        badge: "New",
         gameUrl: "/games/rent",
         // [EN] The box, the heart of the board, the collapse of the station. [RU] Коробка, центр поля, крах станции.
         coverUrl: "/games/rent/covers/1.webp",
         covers: ["/games/rent/covers/2.webp", "/games/rent/covers/3.webp"],
-        status: "soon",
+        status: "playable",
         icon: "☣"
     },
     {

@@ -5,7 +5,7 @@
 import {
   ALIMONY_BUYOUT, ALIMONY_SHARE, COURT_FLESH, COURT_SHARE, CRUISER_FIND, CRUISER_WOUND, DEFAULT_OPTIONS, FLESH_PRICE, FLESH_STEP, HEAL,
   INFECTION_CURE, INFECTION_PER_CARD, INFECTION_PER_ROUND, INFECTION_PER_SECTOR, OWN_LAB_FEE, QUARANTINE_BAIL, QUARANTINE_FLESH, RADIATION,
-  RANSOM, REVIVED_BIO, START_PLASMA, TAKEOVER_FACTOR, TELEPORT_PRICE,
+  RANSOM, REVIVED_BIO, SEAT_BONUS, START_PLASMA, TAKEOVER_FACTOR, TELEPORT_PRICE,
 } from '../engine/rules.ts';
 import type { RentTexts, Who } from './types.ts';
 
@@ -104,7 +104,7 @@ const fr: RentTexts = {
   },
   resources: {
     credits: 'Crédits', plasma: 'Capsules de plasma', bio: 'Chair', infection: 'Infection de la station',
-    infectionHint: 'À 100 %, la station s’effondre et le plus riche gagne.',
+    infectionHint: 'À 100 %, la station s’effondre et le plus riche des joueurs libres gagne.',
   },
   header: { language: 'Langue', savedAt: time => `enregistré à ${time}`, menu: 'Menu du jeu', rules: 'Règles' },
   setup: {
@@ -122,7 +122,7 @@ const fr: RentTexts = {
     length: 'Durée',
     lengths: { short: '20 tours', long: '40 tours', collapse: 'jusqu’à la chute' },
     lengthHints: {
-      short: 'Une partie courte. À la fin, le plus riche gagne.',
+      short: 'Une partie courte. À la fin, le plus riche des joueurs libres gagne.',
       long: 'Le temps de bâtir une citadelle et de la perdre.',
       collapse: 'Jusqu’à ce que la station tombe ou qu’il reste un seul joueur libre. C’est long.',
     },
@@ -157,15 +157,19 @@ const fr: RentTexts = {
     teleport: price => `Sauter pour ${price}`, stay: 'Rester', flyHere: price => `Voler ici pour ${price}`,
     courtCredits: amount => `Payer ${amount}`, courtFlesh: value => `Donner ${value} % de chair`,
     build: price => `Module pour ${price}`, citadel: price => `Citadelle : ${price} et une capsule`, sell: price => `Vendre un module pour ${price}`,
-    pawn: price => `Mettre en gage pour ${price}`, redeem: price => `Racheter pour ${price}`, infect: 'Infecter le secteur : une capsule',
+    pawn: price => `Mettre en gage pour ${price}`, redeem: price => `Racheter pour ${price}`, infect: 'Infecter le secteur : une capsule',
     buyout: (owner, price) => `Finir la pension ${of(owner)} : ${price}`, ransom: price => `Vous racheter pour ${price}`,
     pay: amount => `Payer ${amount}`, fallCorpse: master => `Devenir le cadavre débiteur ${of(master)}`, bankrupt: 'Faire faillite', end: 'Finir le tour',
+    named: (square, action) => `${square} : ${action.charAt(0).toLowerCase()}${action.slice(1)}`,
   },
   prompts: {
     roll: 'Les dés sont à vous.', again: 'Un double ! Encore un lancer.',
     corpse: master => `Vous êtes un cadavre débiteur. Tous vos revenus vont ${to(master)}.`,
+    corpseRule: ransom => `Un cadavre ne peut pas gagner tant qu’il ne s’est pas racheté pour ${ransom}.`,
     buy: (square, price, rent) => `« ${square} » n’a pas de propriétaire. Prix ${price}, un visiteur paie ${rent}.`,
     buyShort: missing => `Il vous manque ${missing}. Vous pouvez mettre un bien en gage.`,
+    buyWhole: sector => `Elle complète votre secteur, ${sector} : les cases nues rapportent le double et vous pouvez bâtir.`,
+    buyRival: (sector, owner) => `La dernière case du secteur : ${sector}. Propriétaire des autres : ${mid(owner)}.`,
     buyCorpse: 'Les cadavres n’achètent pas. La case part aux enchères.',
     auction: (square, price) => `Aux enchères : « ${square} », prix normal ${price}.`,
     auctionBid: (bid, leader) => (!leader ? 'Aucune offre pour l’instant.' : leader.you ? `Votre offre : ${bid}.` : `L’offre est de ${bid} : ${mid(leader)}.`),
@@ -180,6 +184,8 @@ const fr: RentTexts = {
     court: 'Tribunal inquisiteur. La faute est prouvée, reste à choisir avec quoi vous payez.',
     quarantine: attempt => `Quarantaine, essai ${attempt} sur 3. Un double vous libère. Après le troisième, ${QUARANTINE_BAIL} crédits et dehors.`,
     debt: (amount, whom) => (whom ? `Vous devez ${amount}. Créancier : ${mid(whom)}.` : `Vous devez ${amount} à la station.`),
+    debtEach: (amount, total) => `Vous devez ${amount} à chaque adversaire, ${total} en tout.`,
+    debtLast: 'La station s’effondre déjà. La dette d’abord, les comptes ensuite.',
     debtShort: missing => `Il manque ${missing}. Mettez des biens en gage, vendez des modules, du plasma ou un morceau de vous.`,
     debtLost: 'Impossible de réunir autant, même en pièces détachées.',
     end: 'Vous pouvez bâtir, mettre en gage, infecter. Ou laisser filer le tour.',
@@ -223,8 +229,9 @@ const fr: RentTexts = {
     lost: who => `${did(who, 'gagné')}. Vous devez encore le ménage.`,
     fallen: 'Vous êtes en faillite. Le partage continue sans vous, mais c’est vous qu’on partage.',
     resigned: 'Vous avez abandonné. L’Inquisition apprécie la modestie.',
-    collapse: 'La station s’est effondrée, le plus riche a gagné.',
-    byRounds: 'Les tours sont écoulés, le plus riche a gagné.',
+    collapse: 'La station s’est effondrée, le plus riche des joueurs libres a gagné.',
+    byRounds: 'Les tours sont écoulés, le plus riche des joueurs libres a gagné.',
+    notFree: 'cadavre débiteur, hors concours',
     lastFree: 'Un seul joueur est resté libre.',
     ranking: 'Combien vaut chacun',
     again: 'Encore une partie',
@@ -236,10 +243,11 @@ const fr: RentTexts = {
     sections: [
       { title: 'En bref', lines: [
         'Lancez les dés, faites le tour de l’anneau, achetez les cases libres. Qui tombe sur votre case paie.',
-        'Le dernier joueur libre gagne. Si les tours sont écoulés ou si la station s’effondre, c’est le plus riche : on compte les crédits, le plasma, les propriétés et les bâtiments.',
+        'Le dernier joueur libre gagne. Si les tours sont écoulés ou si la station s’effondre, c’est le plus riche des joueurs libres : on compte les crédits, le plasma, les propriétés et les bâtiments.',
+        'L’idéal est de jouer à quatre : dans une longue partie à cinq ou à six, le premier de la table gagne plus souvent que le dernier.',
       ] },
       { title: 'Trois bourses', lines: [
-        `Crédits : ${DEFAULT_OPTIONS.startCash} au départ, +${DEFAULT_OPTIONS.salary} à chaque passage du sas.`,
+        `Crédits : ${DEFAULT_OPTIONS.startCash} au départ, +${DEFAULT_OPTIONS.salary} à chaque passage du sas. Qui joue plus tard commence plus riche : +${SEAT_BONUS} par place.`,
         `Capsules de plasma : ${START_PLASMA} au départ. Il en faut pour la citadelle et pour infecter. Plus la station est malade, plus elles sont chères.`,
         `Chair : 100 % au départ. Chaque passage du sas en brûle ${RADIATION} %. Quand il n’y a plus d’argent, ${FLESH_STEP} % de chair se vendent ${FLESH_PRICE} crédits.`,
       ] },
@@ -257,10 +265,12 @@ const fr: RentTexts = {
       { title: 'L’infection', lines: [
         'Pour une capsule de plasma, vous pouvez infecter un secteur entier à vous. Les visiteurs y paient en chair, pas en crédits.',
         'Un visiteur vidé jusqu’à 0 % de chair devient votre cadavre débiteur.',
-        `La station tombe malade toute seule : +${INFECTION_PER_ROUND} % par tour, +${INFECTION_PER_CARD} % par carte Infection, +${INFECTION_PER_SECTOR} % par secteur infecté. À 100 %, elle s’effondre.`,
+        `La station tombe malade toute seule : +${INFECTION_PER_ROUND} % par tour, +${INFECTION_PER_CARD} % par carte Infection, +${INFECTION_PER_SECTOR} % par secteur infecté. À 100 %, elle s’effondre aussitôt ; qui doit quelque chose à ce moment paie d’abord.`,
       ] },
       { title: 'Le cadavre débiteur', lines: [
-        'Si vous ne pouvez pas payer un joueur, il prend votre bourse et vous avec. Le cadavre continue de marcher, mais tous ses revenus vont à son maître, et il ne peut rien acheter.',
+        'Si vous ne pouvez pas payer un joueur, il prend vos crédits, vos capsules et vous avec. Le cadavre continue de marcher, mais tous ses revenus vont à son maître, et il ne peut rien acheter.',
+        'Un cadavre ne peut pas gagner, même avec un gros magot : seuls les joueurs libres comptent.',
+        'Le maître est devenu cadavre à son tour ? Ce que gagnent ses débiteurs reste chez lui : il économise pour se racheter.',
         `Se racheter coûte ${RANSOM} crédits ; vous vous réveillez avec ${REVIVED_BIO} % de chair. Au second impayé, vous êtes hors jeu.`,
       ] },
       { title: 'Cases spéciales', lines: [

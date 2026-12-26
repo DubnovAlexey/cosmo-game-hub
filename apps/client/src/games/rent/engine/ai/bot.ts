@@ -85,7 +85,7 @@ function manage(state: RentState, me: number, manner: RentManner): RentAction | 
   const cash = player.cash;
   if (player.corpse !== null) return cash >= RANSOM ? { type: 'ransom' } : null;
   const reserve = reserveOf(state, me, manner);
-  const lien = player.liens.find(() => cash - ALIMONY_BUYOUT >= reserve);
+  const lien = player.liens.find(owner => !state.players[owner].bankrupt && cash - ALIMONY_BUYOUT >= reserve);
   if (lien !== undefined) return { type: 'buyout', owner: lien };
   const squares = mine(state, me);
   const redeem = squares.find(square => state.pawned[square] && canRedeem(state, square, me) && cash - redeemPrice(square) >= reserve * 1.4);

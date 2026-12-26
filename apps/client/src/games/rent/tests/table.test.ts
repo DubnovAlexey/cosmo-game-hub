@@ -14,7 +14,7 @@ import { bidsOf, flightTo, manageOf, momentOf, type Choice } from '../choices.ts
 import { CORNER, NAME_STRIP, cellOf, tokenBox } from '../components/geometry.ts';
 import { describe as tell, squareName } from '../describe.ts';
 import {
-  BOARD, BOARD_SIZE, DEFAULT_OPTIONS, act, actor, chooseRentAction, createRandom, liquidValue, newRentGame, totalOf, type LogEntry, type RentAction, type RentState,
+  BOARD, BOARD_SIZE, COLLAPSE, DEFAULT_OPTIONS, RANSOM, SECTOR_SQUARES, act, actor, chooseRentAction, createRandom, liquidValue, newRentGame, rentOf, totalOf, type LogEntry, type RentAction, type RentState,
 } from '../engine/index.ts';
 import { framesOf, pathOf } from '../hooks/playback.ts';
 import en from '../i18n/en.ts';
@@ -48,12 +48,17 @@ test('every enabled button is a legal decision, and there is always one to press
       const enabled = buttonsOf(game, me, ru).filter(choice => choice.enabled && choice.action);
       assert.ok(enabled.length > 0, `seed ${seed}, step ${step}: nothing to press in ${game.phase.kind}`);
       kinds.add(game.phase.kind);
+      const { prompt } = momentOf(game, me, ru, who);
+      const promised = Number(/(\d+)\D*$/.exec(prompt)?.[1]);
       for (const { action, label } of enabled) {
         const after = act(game, action as RentAction, createRandom(step));
         checked += 1;
         const type = (action as RentAction).type;
         seen.set(type, (seen.get(type) ?? 0) + 1);
         const paid = game.players[me].cash - after.players[me].cash;
+        // [EN] The rent and the flesh in the question are what the square and the lab then give. [RU] Рента и плоть в вопросе — ровно то, что потом дают клетка и лаборатория.
+        if (type === 'buy' && game.phase.kind === 'buy') assert.equal(rentOf(after, game.phase.square), promised, prompt);
+        if (type === 'heal') assert.equal(after.players[me].bio - game.players[me].bio, Number(/(\d+)\s%/.exec(prompt)?.[1]), prompt);
         // [EN] The price on the button is the price that is paid. [RU] Цена на кнопке — та, что уплачена.
         const price = Number(/\d+/.exec(label)?.[0]);
         if (['buy', 'build', 'redeem', 'takeover', 'buyPlasma'].includes(type)) assert.equal(paid, price, `${label}: paid ${paid}`);
@@ -72,6 +77,30 @@ test('every enabled button is a legal decision, and there is always one to press
     assert.ok(seen.has(type), `the decision «${type}» never had a button`);
   }
   assert.ok(kinds.size >= 11, `only ${[...kinds].join(', ')} were met`);
+});
+
+test('a debt names everybody it is owed to and offers the estates that cover it', () => {
+  const game = newRentGame(3, createRandom(5), DEFAULT_OPTIONS);
+  const [buoy, probe] = SECTOR_SQUARES.scrapyard;
+  const [throne] = SECTOR_SQUARES.flagship;
+  const poor: RentState = {
+    ...game, owner: game.owner.map((_, square) => (square === buoy || square === probe || square === throne ? 0 : null)),
+    players: game.players.map((player, index) => (index === 0 ? { ...player, cash: 20 } : player)), phase: { kind: 'debt', debts: [{ to: 1, amount: 25 }, { to: 2, amount: 25 }] },
+  };
+  const moment = momentOf(poor, 0, ru, who);
+  assert.equal(moment.prompt, 'Вы должны каждому сопернику по 25, всего 50.');
+  const sales = moment.choices.flatMap(({ action, label }) => (action?.type === 'pawn' ? [{ square: action.square, label }] : []));
+  // [EN] The lone square of the flagship covers the debt; the whole scrapyard, which takes double rent, comes after it.
+  // [RU] Одиночная клетка флагмана закрывает долг; целая свалка с двойной рентой идёт после неё.
+  assert.deepEqual(sales.map(({ square }) => square), [throne, probe, buoy]);
+  assert.match(sales[1].label, /^Зонд-сторож: заложить за 35$/);
+  assert.match(momentOf({ ...poor, infection: COLLAPSE }, 0, ru, who).prompt, /Станция уже рушится/);
+  assert.match(momentOf({ ...poor, phase: { kind: 'debt', debts: [{ to: 'bank', amount: 50 }] } }, 0, ru, who).prompt, /станции 50/);
+  // [EN] Before a purchase the table says whose sector the square completes. [RU] Перед покупкой стол говорит, чей сектор закроет клетка.
+  const buying = (owner: number): RentState => ({ ...poor, owner: poor.owner.map((_, square) => (square === buoy ? owner : null)), phase: { kind: 'buy', square: probe }, players: game.players });
+  assert.match(momentOf(buying(0), 0, ru, who).hint ?? '', /Закроет ваш сектор/);
+  assert.match(momentOf(buying(2), 0, ru, who).hint ?? '', /Хозяин остальных: Игрок 2/);
+  assert.equal(momentOf({ ...buying(0), phase: { kind: 'buy', square: throne } }, 0, ru, who).hint, null);
 });
 
 test('whatever a bot may decide, a person has a button for', () => {
@@ -151,6 +180,25 @@ test('every line of the log and every moment has words in the five languages', (
   // [EN] Only the squares of one deck share a name. [RU] Одно название делят только клетки одной колоды.
   const names = BOARD_SIZE - BOARD.filter(cell => cell.kind === 'card').length + new Set(BOARD.flatMap(cell => (cell.kind === 'card' ? [cell.deck] : []))).size;
   for (const t of ALL) assert.equal(new Set(BOARD.map((_, square) => squareName(t, square))).size, names, `${t.language}: two squares share a name`);
+});
+
+test('whoever falls is told at once that a corpse cannot win', () => {
+  // [EN] Before the fall, in the minute of it and on every turn after it; the fall of an opponent says nothing of the kind. [RU] До падения, в саму его минуту и в каждый ход после; о падении соперника так не говорят.
+  const fresh = newRentGame(3, createRandom(1), DEFAULT_OPTIONS);
+  const doomed: RentState = { ...fresh, phase: { kind: 'debt', debts: [{ to: 1, amount: 50000 }] } };
+  const fallen: RentState = { ...fresh, players: fresh.players.map((player, index) => (index === 0 ? { ...player, cash: 0, plasma: 0, corpse: 1 } : player)) };
+  const fall = (player: number): LogEntry => ({ kind: 'corpse', player, master: player === 1 ? 2 : 1 });
+  for (const t of ALL) {
+    const rule = t.prompts.corpseRule(RANSOM);
+    assert.ok(rule.includes(String(RANSOM)), t.language);
+    assert.ok(momentOf(doomed, 0, t, who).hint?.endsWith(rule), `${t.language}: before the fall`);
+    assert.ok(tell(fall(0), t, who, DEFAULT_OPTIONS)?.endsWith(rule), `${t.language}: the fall`);
+    assert.ok(!tell(fall(1), t, who, DEFAULT_OPTIONS)?.includes(rule), `${t.language}: an opponent`);
+    assert.equal(momentOf(fallen, 0, t, who).hint, rule, `${t.language}: every turn`);
+    assert.equal(momentOf(fresh, 0, t, who).hint, null);
+  }
+  const shownFor = (player: number) => framesOf([fall(player)], { positions: [0, 0, 0], dice: null, card: null }, { pace: 1, still: false, you: 0 })[0].ms;
+  assert.ok(shownFor(0) > 2 * shownFor(1), 'two sentences need more time than one');
 });
 
 test('the ring has 32 places, and the tokens of a square stand inside it beside each other', () => {

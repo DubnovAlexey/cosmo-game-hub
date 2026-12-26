@@ -87,7 +87,7 @@
 .panel { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 10px 14px 12px; border: 1px solid transparent; border-radius: 6px; background: var(--plate) padding-box, var(--steel-edge) border-box; }
 .panelTitle { margin: 0; color: var(--ink); font: 700 1.05rem/1.25 var(--panel-font); unicode-bidi: plaintext; }
 .hint { margin: 0; color: var(--dim); font-size: 0.92rem; line-height: 1.4; }
-.tray { min-height: 132px; }
+.tray { min-height: 132px; scroll-margin: 8px; }
 .trayYours { background: var(--plate) padding-box, linear-gradient(135deg, #d8fffc, var(--lamp) 30%, #14494a 70%, var(--lamp)) border-box; box-shadow: 0 0 26px rgba(95, 212, 208, 0.16); }
 .trayHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .trayYours .panelTitle { color: var(--lamp); }
@@ -353,6 +353,7 @@
 .resultLine { margin: 0; color: #fff; font-size: 1.4rem; font-weight: 700; line-height: 1.25; }
 .ranking { display: grid; gap: 5px; width: 100%; margin: 0; padding: 0; list-style: none; }
 .ranking li { display: flex; align-items: center; gap: 8px; }
+.ranking small { display: block; color: var(--dim); font-size: 0.82rem; }
 .ranking b { margin-inline-start: auto; color: var(--gold); font-variant-numeric: tabular-nums; }
 
 /* ===== 11. Windows: the menu, a deed, the rules / Окна: меню, карточка клетки, правила ===== */

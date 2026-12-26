@@ -3,7 +3,7 @@
 import {
   ALIMONY_BUYOUT, ALIMONY_SHARE, COURT_FLESH, COURT_SHARE, CRUISER_FIND, CRUISER_WOUND, DEFAULT_OPTIONS, FLESH_PRICE, FLESH_STEP, HEAL,
   INFECTION_CURE, INFECTION_PER_CARD, INFECTION_PER_ROUND, INFECTION_PER_SECTOR, OWN_LAB_FEE, QUARANTINE_BAIL, QUARANTINE_FLESH, RADIATION,
-  RANSOM, REVIVED_BIO, START_PLASMA, TAKEOVER_FACTOR, TELEPORT_PRICE,
+  RANSOM, REVIVED_BIO, SEAT_BONUS, START_PLASMA, TAKEOVER_FACTOR, TELEPORT_PRICE,
 } from '../engine/rules.ts';
 import type { RentTexts, Who } from './types.ts';
 
@@ -100,7 +100,7 @@ const es: RentTexts = {
   },
   resources: {
     credits: 'Créditos', plasma: 'Cápsulas de plasma', bio: 'Carne', infection: 'Infección de la estación',
-    infectionHint: 'Al 100 % la estación se derrumba y gana el más rico.',
+    infectionHint: 'Al 100 % la estación se derrumba y gana el más rico de los libres.',
   },
   header: { language: 'Idioma', savedAt: time => `guardado a las ${time}`, menu: 'Menú del juego', rules: 'Reglas' },
   setup: {
@@ -118,7 +118,7 @@ const es: RentTexts = {
     length: 'Duración',
     lengths: { short: '20 rondas', long: '40 rondas', collapse: 'hasta el derrumbe' },
     lengthHints: {
-      short: 'Una partida corta. Al final gana el más rico.',
+      short: 'Una partida corta. Al final gana el más rico de los libres.',
       long: 'Da tiempo a levantar una ciudadela y a perderla.',
       collapse: 'Hasta que caiga la estación o quede uno solo en libertad. Va para largo.',
     },
@@ -156,12 +156,16 @@ const es: RentTexts = {
     pawn: price => `Empeñar por ${price}`, redeem: price => `Rescatar por ${price}`, infect: 'Infectar el sector: una cápsula',
     buyout: (owner, price) => `Acabar con la pensión ${of(owner)}: ${price}`, ransom: price => `Rescatarte por ${price}`,
     pay: amount => `Pagar ${amount}`, fallCorpse: master => `Ser el cadáver deudor ${of(master)}`, bankrupt: 'Arruinarse', end: 'Terminar el turno',
+    named: (square, action) => `${square}: ${action.charAt(0).toLowerCase()}${action.slice(1)}`,
   },
   prompts: {
     roll: 'Los dados son tuyos.', again: '¡Doble! Otra tirada.',
     corpse: master => `Eres un cadáver deudor. Todo lo que ganas se lo queda ${mid(master)}.`,
+    corpseRule: ransom => `Un cadáver no puede ganar hasta que compre su libertad por ${ransom}.`,
     buy: (square, price, rent) => `«${square}» no tiene dueño. Precio ${price}, el huésped paga ${rent}.`,
     buyShort: missing => `Te faltan ${missing}. Puedes empeñar algo tuyo.`,
+    buyWhole: sector => `Completa tu sector, ${sector}: las casillas vacías cobran el doble y puedes construir.`,
+    buyRival: (sector, owner) => `La última casilla del sector: ${sector}. Dueño de las demás: ${mid(owner)}.`,
     buyCorpse: 'Los cadáveres no compran. La casilla sale a subasta.',
     auction: (square, price) => `Sale a subasta «${square}», precio normal ${price}.`,
     auctionBid: (bid, leader) => (!leader ? 'Aún no hay ofertas.' : leader.you ? `Tu oferta: ${bid}.` : `La oferta es ${bid}: ${mid(leader)}.`),
@@ -176,6 +180,8 @@ const es: RentTexts = {
     court: 'Tribunal inquisidor. La culpa está probada, solo falta elegir con qué pagas.',
     quarantine: attempt => `Cuarentena, intento ${attempt} de 3. Un doble te saca. Tras el tercero, ${QUARANTINE_BAIL} créditos y a la calle.`,
     debt: (amount, whom) => (whom ? `Debes ${amount}. Acreedor: ${mid(whom)}.` : `Debes ${amount} a la estación.`),
+    debtEach: (amount, total) => `Debes ${amount} a cada rival, ${total} en total.`,
+    debtLast: 'La estación ya se derrumba. Primero la deuda, luego las cuentas.',
     debtShort: missing => `Faltan ${missing}. Empeña propiedades, vende módulos, plasma o un trocito de ti.`,
     debtLost: 'Ya no se puede reunir tanto, ni por piezas.',
     end: 'Puedes construir, empeñar, infectar. O soltar el turno.',
@@ -221,8 +227,9 @@ const es: RentTexts = {
     lost: who => `${v(who, '', 'Ha ganado', 'Han ganado')} ${mid(who)}. Todavía debes la limpieza.`,
     fallen: 'Estás en la ruina. Siguen repartiendo sin ti, pero te reparten a ti.',
     resigned: 'Te has rendido. La Inquisición aprecia la modestia.',
-    collapse: 'La estación se derrumbó, ganó el más rico.',
-    byRounds: 'Se acabaron las rondas, ganó el más rico.',
+    collapse: 'La estación se derrumbó, ganó el más rico de los libres.',
+    byRounds: 'Se acabaron las rondas, ganó el más rico de los libres.',
+    notFree: 'cadáver deudor, fuera de concurso',
     lastFree: 'Solo quedó uno en libertad.',
     ranking: 'Cuánto vale cada uno',
     again: 'Otra partida',
@@ -234,10 +241,11 @@ const es: RentTexts = {
     sections: [
       { title: 'En pocas palabras', lines: [
         'Tira los dados, recorre el anillo, compra casillas libres. Quien cae en tu casilla, paga.',
-        'Gana el último jugador libre. Si se acaban las rondas o cae la estación, gana el más rico: cuentan los créditos, el plasma, las propiedades y las obras.',
+        'Gana el último jugador libre. Si se acaban las rondas o cae la estación, gana el más rico de los libres: cuentan los créditos, el plasma, las propiedades y las obras.',
+        'Lo mejor es jugar entre cuatro: en una partida larga de cinco o seis, el primero de la mesa gana más a menudo que el último.',
       ] },
       { title: 'Tres monederos', lines: [
-        `Créditos: ${DEFAULT_OPTIONS.startCash} al empezar y +${DEFAULT_OPTIONS.salary} por cada paso por la esclusa.`,
+        `Créditos: ${DEFAULT_OPTIONS.startCash} al empezar y +${DEFAULT_OPTIONS.salary} por cada paso por la esclusa. Quien juega más tarde empieza más rico: +${SEAT_BONUS} por cada puesto.`,
         `Cápsulas de plasma: ${START_PLASMA} al empezar. Hacen falta para la ciudadela y para infectar. Cuanto más enferma está la estación, más caras son.`,
         `Carne: 100 % al empezar. Cada paso por la esclusa quema un ${RADIATION} %. Cuando no queda dinero, un ${FLESH_STEP} % de carne se vende por ${FLESH_PRICE} créditos.`,
       ] },
@@ -255,10 +263,12 @@ const es: RentTexts = {
       { title: 'La infección', lines: [
         'Por una cápsula de plasma puedes infectar un sector entero tuyo. Allí los huéspedes pagan con carne, no con créditos.',
         'Si dejas a un huésped al 0 % de carne, pasa a ser tu cadáver deudor.',
-        `La estación enferma sola: +${INFECTION_PER_ROUND} % por ronda, +${INFECTION_PER_CARD} % por carta de Infección, +${INFECTION_PER_SECTOR} % por sector infectado. Al 100 % se derrumba.`,
+        `La estación enferma sola: +${INFECTION_PER_ROUND} % por ronda, +${INFECTION_PER_CARD} % por carta de Infección, +${INFECTION_PER_SECTOR} % por sector infectado. Al 100 % se derrumba en el acto; quien deba algo en ese momento paga primero.`,
       ] },
       { title: 'El cadáver deudor', lines: [
-        'Si no puedes pagar a un jugador, se queda con tu bolsa y contigo. El cadáver sigue andando, pero todo lo que gana es de su dueño, y no puede comprar.',
+        'Si no puedes pagar a un jugador, se queda con tus créditos, tus cápsulas y contigo. El cadáver sigue andando, pero todo lo que gana es de su dueño, y no puede comprar.',
+        'Un cadáver no puede ganar, por mucho que ahorre: solo cuentan los libres.',
+        '¿El dueño también acabó de cadáver? Lo que ganan sus deudores se queda con él: ahorra para su rescate.',
         `Comprar tu libertad cuesta ${RANSOM} créditos; despiertas con un ${REVIVED_BIO} % de carne. Si fallas por segunda vez, quedas fuera.`,
       ] },
       { title: 'Casillas especiales', lines: [

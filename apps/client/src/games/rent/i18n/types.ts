@@ -168,13 +168,20 @@ export interface RentTexts {
     readonly fallCorpse: (master: Who) => string;
     readonly bankrupt: string;
     readonly end: string;
+    /** [EN] The same button away from the square itself: its name goes first. [RU] Та же кнопка вдали от самой клетки: впереди её название. */
+    readonly named: (square: string, action: string) => string;
   };
   readonly prompts: {
     readonly roll: string;
     readonly again: string;
     readonly corpse: (master: Who) => string;
+    /** [EN] Said before the fall, in the minute of it and on every turn after it. [RU] Звучит до падения, в саму его минуту и в каждый ход после. */
+    readonly corpseRule: (ransom: number) => string;
     readonly buy: (square: string, price: number, rent: number) => string;
     readonly buyShort: (missing: number) => string;
+    /** [EN] What is at stake: the square completes your sector, or the sector of a rival. [RU] Что на кону: клетка закроет ваш сектор или сектор соперника. */
+    readonly buyWhole: (sector: string) => string;
+    readonly buyRival: (sector: string, owner: Who) => string;
     readonly buyCorpse: string;
     readonly auction: (square: string, price: number) => string;
     readonly auctionBid: (bid: number, leader: Who | null) => string;
@@ -189,6 +196,10 @@ export interface RentTexts {
     readonly court: string;
     readonly quarantine: (attempt: number) => string;
     readonly debt: (amount: number, to: Who | null) => string;
+    /** [EN] The same debt to every opponent. [RU] Одинаковый долг каждому сопернику. */
+    readonly debtEach: (amount: number, total: number) => string;
+    /** [EN] The station is at 100 %, but the debt comes first. [RU] Станция заражена на 100 %, но сначала долг. */
+    readonly debtLast: string;
     readonly debtShort: (missing: number) => string;
     readonly debtLost: string;
     readonly end: string;
@@ -235,6 +246,8 @@ export interface RentTexts {
     readonly resigned: string;
     readonly collapse: string;
     readonly byRounds: string;
+    /** [EN] A corpse may be worth more than the winner: only the free can win. [RU] Труп бывает богаче победителя: победить может только свободный. */
+    readonly notFree: string;
     readonly lastFree: string;
     readonly ranking: string;
     readonly again: string;

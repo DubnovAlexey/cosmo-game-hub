@@ -40,9 +40,9 @@ function built(t: RentTexts, who: Who, other: Who): string[] {
     log.fleshRent(who, other, 'X', 7), log.due(who, 100), log.card(who, 'D', 'T'), log.quarantine(who), ...(['double', 'credits', 'capsule', 'flesh', 'card', 'served'] as const).map(how => log.free(who, how)),
     log.heal(who, 'X'), log.soldFlesh(who, 150), log.boughtPlasma(who, 300), log.soldPlasma(who, 200), log.cruiser(who, true), log.cruiser(who, false), log.teleport(who, 'X'), log.courtCredits(who, 101),
     log.courtFlesh(who, 15), log.infect(who, 'S'), log.build(who, 'X', 1), log.build(who, 'X', 3), log.citadel(who, 'X'), log.sell(who, 'X'), log.pawn(who, 'X'), log.redeem(who, 'X'), log.corpse(who, other),
-    log.ransom(who), log.buyout(who, other), log.bankrupt(who), prompts.corpse(other), prompts.buy('X', 100, 10), prompts.buyShort(30), prompts.auction('X', 100), prompts.auctionBid(0, null), prompts.auctionBid(50, who),
-    prompts.takeover('X', other, 'S'), prompts.labOwn(25), prompts.lab(other, 25), prompts.cruiser(2, 25), prompts.quarantine(2), prompts.debt(90, null), prompts.debt(90, other), prompts.debtShort(20),
-    actions.buyout(other, 200), actions.fallCorpse(other), actions.leaveFlesh(15), actions.sellFlesh(10, 150), actions.citadel(100), table.round(3, 20), table.round(3, 0), table.dice(1, 2), table.rentGates(2), table.modules(1), table.modules(2),
+    log.ransom(who), log.buyout(who, other), log.bankrupt(who), prompts.corpse(other), prompts.corpseRule(600), prompts.buy('X', 100, 10), prompts.buyShort(30), prompts.auction('X', 100), prompts.auctionBid(0, null), prompts.auctionBid(50, who),
+    prompts.takeover('X', other, 'S'), prompts.labOwn(25), prompts.lab(other, 25), prompts.cruiser(2, 25), prompts.quarantine(2), prompts.debt(90, null), prompts.debt(90, other), prompts.debtShort(20), prompts.debtEach(25, 50), prompts.buyWhole('S'), prompts.buyRival('S', other),
+    actions.named('X', actions.pawn(25)), actions.buyout(other, 200), actions.fallCorpse(other), actions.leaveFlesh(15), actions.sellFlesh(10, 150), actions.citadel(100), table.round(3, 20), table.round(3, 0), table.dice(1, 2), table.rentGates(2), table.modules(1), table.modules(2),
     table.infectedRent(9), table.corpse(other), table.liens('A, B'), table.passes(1), table.here('A'), setup.savedLine('11.11'), header.savedAt('04:13'), hero.about(who.name), ...(who.you ? [] : [result.lost(who), table.theirTurn(who), prompts.auctionWait(who)]),
   ];
 }

@@ -174,13 +174,16 @@ export function useRent(active: boolean): RentApi {
     }, [frames, table]);
 
     const game = table?.game ?? null;
+    // [EN] The result is known with the last decision, before its playback is over: giving up in that second must not turn
+    //      a victory into a defeat, and leaving the page must not lose the result. Only the screen waits for the playback.
+    // [RU] Итог известен вместе с последним решением, ещё до конца его показа: сдача в эту секунду не должна превращать
+    //      победу в поражение, а уход со страницы — терять итог. Показа ждёт только экран.
     const ending = useMemo<Ending | null>(() => {
         if (!game) return null;
         if (resigned) return 'resigned';
-        if (busy) return null;
         if (game.players[YOU].bankrupt) return 'fallen';
         return game.phase.kind === 'over' ? (game.winner === YOU ? 'won' : 'lost') : null;
-    }, [game, resigned, busy]);
+    }, [game, resigned]);
     const waiting = game && game.phase.kind !== 'over' ? actor(game) : null;
     const yours = !busy && ending === null && waiting === YOU;
 
@@ -204,7 +207,7 @@ export function useRent(active: boolean): RentApi {
         return () => window.clearTimeout(timer);
     }, [active, busy, ending, table, shown, waiting, fast, take]);
 
-    const resign = useCallback(() => setResigned(true), []);
+    const resign = useCallback(() => { if (ending === null) setResigned(true); }, [ending]);
 
     const saveNow = useCallback(() => {
         if (!table) return;
@@ -232,13 +235,13 @@ export function useRent(active: boolean): RentApi {
         });
     }, [table, ending]);
 
-    return { table, shown, busy, yours, ending, fast, savedAt, begin, resume, decide, resign, setFast, saveNow };
+    return { table, shown, busy, yours, ending: busy && !resigned ? null : ending, fast, savedAt, begin, resume, decide, resign, setFast, saveNow };
 }
 
-/** [EN] The players from the richest to the poorest, the winner first; whoever gave up comes last. [RU] Игроки от самого богатого к самому бедному, победитель первым; кто сдался — последним. */
-export function ranking(game: RentState, gaveUp = false): readonly { readonly player: number; readonly worth: number }[] {
+/** [EN] The players from the richest to the poorest, the winner first, the corpses below the free; whoever gave up comes last. [RU] Игроки от самого богатого к самому бедному: победитель первым, трупы ниже свободных; кто сдался — последним. */
+export function ranking(game: RentState, gaveUp = false): readonly { readonly player: number; readonly worth: number; readonly corpse: boolean }[] {
     const standing = alive(game);
     return game.players
-        .map((_, player) => ({ player, worth: standing.includes(player) ? netWorth(game, player) : 0 }))
-        .sort((a, b) => (gaveUp ? Number(a.player === YOU) - Number(b.player === YOU) : 0) || Number(b.player === game.winner) - Number(a.player === game.winner) || b.worth - a.worth);
+        .map(({ corpse }, player) => ({ player, worth: standing.includes(player) ? netWorth(game, player) : 0, corpse: corpse !== null && standing.includes(player) }))
+        .sort((a, b) => (gaveUp ? Number(a.player === YOU) - Number(b.player === YOU) : 0) || Number(b.player === game.winner) - Number(a.player === game.winner) || Number(a.corpse) - Number(b.corpse) || b.worth - a.worth);
 }

@@ -9,7 +9,7 @@ import React from 'react';
 import { portraitFocus, portraitPath } from '@shared/characters/roster';
 import { withBase } from '@shell/utils/withBase';
 import type { RentHeroId } from '../characters';
-import { squareTitle } from '../describe';
+import { labelled, squareTitle } from '../describe';
 import { BOARD, CITADEL, isOwnable, priceOf, type RentState } from '../engine/index.ts';
 import { useRentTexts, type Who } from '../i18n';
 import { cellOf, tokenBox } from './geometry';
@@ -42,7 +42,7 @@ export const RentBoard: React.FC<RentBoardProps> = ({ game, positions, company, 
         const owner = game.owner[square];
         const parts = [squareTitle(t, square)];
         if (cell.kind === 'estate') parts.push(t.sectors[cell.sector]);
-        if (isOwnable(square)) parts.push(owner === null ? `${t.table.free}, ${t.table.price} ${priceOf(square)}` : owner === 0 ? t.table.yours : `${t.table.owner}: ${who(owner).name}`);
+        if (isOwnable(square)) parts.push(owner === null ? `${t.table.free}, ${t.table.price} ${priceOf(square)}` : owner === 0 ? t.table.yours : labelled(t, t.table.owner, who(owner).name));
         if (game.level[square] > 0) parts.push(game.level[square] === CITADEL ? t.table.citadel : t.table.modules(game.level[square]));
         if (game.pawned[square]) parts.push(t.table.pawned);
         if (game.infected[square]) parts.push(t.table.infected);

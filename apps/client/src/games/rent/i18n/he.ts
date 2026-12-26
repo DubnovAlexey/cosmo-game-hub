@@ -7,7 +7,7 @@
 import {
   ALIMONY_BUYOUT, ALIMONY_SHARE, COURT_FLESH, COURT_SHARE, CRUISER_FIND, CRUISER_WOUND, DEFAULT_OPTIONS, FLESH_PRICE, FLESH_STEP, HEAL,
   INFECTION_CURE, INFECTION_PER_CARD, INFECTION_PER_ROUND, INFECTION_PER_SECTOR, OWN_LAB_FEE, QUARANTINE_BAIL, QUARANTINE_FLESH, RADIATION,
-  RANSOM, REVIVED_BIO, START_PLASMA, TAKEOVER_FACTOR, TELEPORT_PRICE,
+  RANSOM, REVIVED_BIO, SEAT_BONUS, START_PLASMA, TAKEOVER_FACTOR, TELEPORT_PRICE,
 } from '../engine/rules.ts';
 import type { RentTexts, Who } from './types.ts';
 
@@ -107,7 +107,7 @@ const he: RentTexts = {
   },
   resources: {
     credits: 'קרדיטים', plasma: 'קפסולות פלזמה', bio: 'בשר', infection: 'הדבקת התחנה',
-    infectionHint: 'ב־100% התחנה קורסת והעשיר ביותר מנצח.',
+    infectionHint: 'ב־100% התחנה קורסת והעשיר ביותר מבין החופשיים מנצח.',
   },
   header: { language: 'שפה', savedAt: time => `נשמר ב־${time}`, menu: 'תפריט המשחק', rules: 'חוקים' },
   setup: {
@@ -125,7 +125,7 @@ const he: RentTexts = {
     length: 'כמה משחקים',
     lengths: { short: '20 סבבים', long: '40 סבבים', collapse: 'עד הקריסה' },
     lengthHints: {
-      short: 'משחק קצר. בסוף מנצח העשיר ביותר.',
+      short: 'משחק קצר. בסוף מנצח העשיר ביותר מבין החופשיים.',
       long: 'מספיק זמן לבנות מצודה ולאבד אותה.',
       collapse: 'עד שהתחנה תקרוס או שיישאר רק אחד חופשי. זה לוקח זמן.',
     },
@@ -163,12 +163,16 @@ const he: RentTexts = {
     pawn: price => `למשכן ב־${price}`, redeem: price => `לפדות ב־${price}`, infect: 'להדביק את המגזר: קפסולה',
     buyout: (owner, price) => `לסיים את המזונות ${to(owner)}: ${price}`, ransom: price => `לפדות את עצמכם ב־${price}`,
     pay: amount => `לשלם ${amount}`, fallCorpse: master => `להפוך לגווייה חייבת של ${master.name}`, bankrupt: 'לפשוט רגל', end: 'לסיים את התור',
+    named: (square, action) => `${square}: ${action}`,
   },
   prompts: {
     roll: 'הקוביות אצלכם.', again: 'דאבל! עוד הטלה.',
     corpse: master => `אתם גווייה חייבת. כל ההכנסות שלכם הולכות ${to(master)}.`,
+    corpseRule: ransom => `גווייה לא יכולה לנצח עד שתפדה את עצמה תמורת ${ransom}.`,
     buy: (square, price, rent) => `״${square}״ בלי בעלים. המחיר ${price}, אורח משלם ${rent}.`,
     buyShort: missing => `חסרים ${missing}. אפשר למשכן משהו שלכם.`,
+    buyWhole: sector => `משלימה לכם את המגזר: ${sector}. השכירות מהמשבצות הריקות תוכפל, ואפשר יהיה לבנות.`,
+    buyRival: (sector, owner) => `המשבצת האחרונה במגזר: ${sector}. הבעלים של השאר: ${owner.name}.`,
     buyCorpse: 'גוויות לא קונות. המשבצת עוברת למכירה פומבית.',
     auction: (square, price) => `במכירה פומבית: ״${square}״, מחיר רגיל ${price}.`,
     auctionBid: (bid, leader) => (!leader ? 'עוד אין הצעות.' : leader.you ? `ההצעה שלכם: ${bid}.` : `ההצעה ${bid}: ${leader.name}.`),
@@ -183,6 +187,8 @@ const he: RentTexts = {
     court: 'בית דין האינקוויזיציה. האשמה הוכחה, נשאר לבחור במה משלמים.',
     quarantine: attempt => `הסגר, ניסיון ${attempt} מתוך 3. דאבל משחרר. אחרי השלישי: ${QUARANTINE_BAIL} קרדיטים והחוצה.`,
     debt: (amount, whom) => (whom ? `אתם חייבים ${amount}. הנושה: ${whom.name}.` : `אתם חייבים לתחנה ${amount}.`),
+    debtEach: (amount, total) => `אתם חייבים ${amount} לכל יריב, ${total} בסך הכול.`,
+    debtLast: 'התחנה כבר קורסת. קודם החוב, אחר כך הסיכום.',
     debtShort: missing => `חסרים ${missing}. משכנו נכסים, מכרו מודולים, פלזמה או נתח מעצמכם.`,
     debtLost: 'כבר אי אפשר לאסוף כל כך הרבה, גם לא בחלקים.',
     end: 'אפשר לבנות, למשכן, להדביק. או לשחרר את התור.',
@@ -228,8 +234,9 @@ const he: RentTexts = {
     lost: who => `${who.name} ${v(who, 'ניצח', 'ניצחה', 'ניצחו')}. אתם עוד חייבים על הניקיון.`,
     fallen: 'פשטתם רגל. ממשיכים לחלק בלעדיכם, אבל מחלקים אתכם.',
     resigned: 'נכנעתם. האינקוויזיציה מעריכה צניעות.',
-    collapse: 'התחנה קרסה, העשיר ביותר ניצח.',
-    byRounds: 'הסבבים נגמרו, העשיר ביותר ניצח.',
+    collapse: 'התחנה קרסה, ניצח העשיר ביותר מבין החופשיים.',
+    byRounds: 'הסבבים נגמרו, ניצח העשיר ביותר מבין החופשיים.',
+    notFree: 'גווייה חייבת, מחוץ לתחרות',
     lastFree: 'רק אחד נשאר חופשי.',
     ranking: 'כמה שווה כל אחד',
     again: 'עוד משחק',
@@ -241,10 +248,11 @@ const he: RentTexts = {
     sections: [
       { title: 'בקצרה', lines: [
         'הטילו קוביות, לכו לאורך הטבעת, קנו משבצות פנויות. מי שנעמד על משבצת שלכם, משלם.',
-        'מנצח השחקן החופשי האחרון. אם נגמרו הסבבים או שהתחנה קרסה, מנצח העשיר ביותר: סופרים קרדיטים, פלזמה, נכסים ומבנים.',
+        'מנצח השחקן החופשי האחרון. אם נגמרו הסבבים או שהתחנה קרסה, מנצח העשיר ביותר מבין החופשיים: סופרים קרדיטים, פלזמה, נכסים ומבנים.',
+        'הכי טוב לשחק בארבעה: במשחק ארוך של חמישה או שישה, הראשון בשולחן מנצח לעתים קרובות יותר מהאחרון.',
       ] },
       { title: 'שלושה ארנקים', lines: [
-        `קרדיטים: ${DEFAULT_OPTIONS.startCash} בהתחלה, ${plus(DEFAULT_OPTIONS.salary)} על כל מעבר במנעל.`,
+        `קרדיטים: ${DEFAULT_OPTIONS.startCash} בהתחלה, ${plus(DEFAULT_OPTIONS.salary)} על כל מעבר במנעל. מי שמשחק מאוחר יותר מתחיל עשיר יותר: ${plus(SEAT_BONUS)} על כל מקום בתור.`,
         `קפסולות פלזמה: ${START_PLASMA} בהתחלה. צריך אותן למצודה ולהדבקה. ככל שהתחנה חולה יותר, הן יקרות יותר.`,
         `בשר: 100% בהתחלה. כל מעבר במנעל שורף ${RADIATION}%. כשנגמר הכסף, ${FLESH_STEP}% בשר נמכרים ב־${FLESH_PRICE} קרדיטים.`,
       ] },
@@ -262,10 +270,12 @@ const he: RentTexts = {
       { title: 'הדבקה', lines: [
         'תמורת קפסולת פלזמה אפשר להדביק מגזר שלם שלכם. האורחים משלמים שם בבשר ולא בקרדיטים.',
         'הורדתם אורח ל־0% בשר? הוא הופך לגווייה חייבת שלכם.',
-        `התחנה חולה מעצמה: ${plus(`${INFECTION_PER_ROUND}%`)} בכל סבב, ${plus(`${INFECTION_PER_CARD}%`)} על קלף הדבקה, ${plus(`${INFECTION_PER_SECTOR}%`)} על מגזר נגוע. ב־100% היא קורסת.`,
+        `התחנה חולה מעצמה: ${plus(`${INFECTION_PER_ROUND}%`)} בכל סבב, ${plus(`${INFECTION_PER_CARD}%`)} על קלף הדבקה, ${plus(`${INFECTION_PER_SECTOR}%`)} על מגזר נגוע. ב־100% היא קורסת מיד; מי שחייב באותו רגע משלם קודם.`,
       ] },
       { title: 'גווייה חייבת', lines: [
-        'לא הצלחתם לשלם לשחקן? הוא לוקח את הארנק וגם אתכם. הגווייה ממשיכה ללכת, אבל כל ההכנסות שלה הולכות לבעלים, והיא לא יכולה לקנות.',
+        'לא הצלחתם לשלם לשחקן? הוא לוקח את הקרדיטים, את הקפסולות וגם אתכם. הגווייה ממשיכה ללכת, אבל כל ההכנסות שלה הולכות לבעלים, והיא לא יכולה לקנות.',
+        'גווייה לא יכולה לנצח, לא משנה כמה חסכה: סופרים רק את החופשיים.',
+        'גם הבעלים הפך לגווייה? מה שהחייבים שלו מרוויחים נשאר אצלו: הוא חוסך לפדיון.',
         `לפדות את עצמכם עולה ${RANSOM} קרדיטים; מתעוררים עם ${REVIVED_BIO}% בשר. מי שלא משלם בפעם השנייה, יוצא מהמשחק.`,
       ] },
       { title: 'משבצות מיוחדות', lines: [

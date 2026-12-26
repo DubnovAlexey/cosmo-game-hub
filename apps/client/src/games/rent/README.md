@@ -7,7 +7,7 @@
 A trading game about real estate on a dead space station: you walk round a ring of 32 squares, buy sectors, build, infect and collect debts — in credits while people have them, then in flesh. Our own rules, names, board and jokes; it only shares the old idea of «walk, buy, collect the rent» with other trading games. The rules: [RULES.md](RULES.md).
 
 - **Three purses.** Credits, plasma capsules and your own body. When the money is over, flesh is sold by the tenth; a guest drained to 0 % becomes the owner's Debtor-Corpse, keeps walking and earns for the master until he buys himself back.
-- **The station is ill too.** Its infection grows every round, with every Infection card and every infected sector. At 100 % the station collapses and the richest wins.
+- **The station is ill too.** Its infection grows every round, with every Infection card and every infected sector. At 100 % the station collapses and the richest of the free wins.
 - **Decisions, not only dice.** Buy or send to auction, raid the last square of a sector, heal on credit, sell a capsule or a piece of yourself, choose what the court takes, fly from the spaceport. Auctions and raids can be switched off in the menu.
 - **One to five opponents**, drawn from the thirty space guests of the hub. Each one trades in a manner of his own — greed, building, caution (`characters.ts`) — and sees only what you see. You play as one of them too.
 - **Three lengths:** 20 rounds, 40 rounds or until the collapse.
@@ -29,7 +29,7 @@ A trading game about real estate on a dead space station: you walk round a ring 
 Торговая игра о недвижимости на мёртвой космической станции: вы идёте по кольцу из 32 клеток, покупаете секторы, строите, заражаете и собираете долги — кредитами, пока они у людей есть, а потом плотью. Правила, названия, поле и шутки свои; с другими торговыми играми общая только старая мысль «иди, покупай, собирай ренту». Правила: [RULES.md](RULES.md).
 
 - **Три кошелька.** Кредиты, капсулы плазмы и собственное тело. Кончились деньги — плоть продают десятыми долями; гость, доведённый до 0 %, становится трупом-должником: ходит дальше и зарабатывает для хозяина, пока не выкупит себя.
-- **Станция тоже больна.** Заражение растёт с каждым кругом, с каждой картой «Заражение» и каждым заражённым сектором. На 100 % станция рушится, выигрывает самый богатый.
+- **Станция тоже больна.** Заражение растёт с каждым кругом, с каждой картой «Заражение» и каждым заражённым сектором. На 100 % станция рушится, выигрывает самый богатый из свободных.
 - **Решения, а не только кубики.** Купить или отправить на торги, забрать рейдом последнюю клетку сектора, лечиться в долг, продать капсулу или кусок себя, выбрать, что возьмёт суд, улететь из космопорта. Торги и рейды выключаются в меню.
 - **От одного до пяти соперников** — из тридцати космических гостей хаба. У каждого своя манера: жадность, стройка, осторожность (`characters.ts`), и видит он только то, что видите вы. Вы тоже играете за одного из них.
 - **Три длины партии:** 20 кругов, 40 кругов или до крушения.

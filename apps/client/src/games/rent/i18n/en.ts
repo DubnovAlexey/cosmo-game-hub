@@ -3,7 +3,7 @@
 import {
   ALIMONY_BUYOUT, ALIMONY_SHARE, COURT_FLESH, COURT_SHARE, CRUISER_FIND, CRUISER_WOUND, DEFAULT_OPTIONS, FLESH_PRICE, FLESH_STEP, HEAL,
   INFECTION_CURE, INFECTION_PER_CARD, INFECTION_PER_ROUND, INFECTION_PER_SECTOR, OWN_LAB_FEE, QUARANTINE_BAIL, QUARANTINE_FLESH, RADIATION,
-  RANSOM, REVIVED_BIO, START_PLASMA, TAKEOVER_FACTOR, TELEPORT_PRICE,
+  RANSOM, REVIVED_BIO, SEAT_BONUS, START_PLASMA, TAKEOVER_FACTOR, TELEPORT_PRICE,
 } from '../engine/rules.ts';
 import type { RentTexts, Who } from './types.ts';
 
@@ -95,7 +95,7 @@ const en: RentTexts = {
   },
   resources: {
     credits: 'Credits', plasma: 'Plasma capsules', bio: 'Flesh', infection: 'The station’s infection',
-    infectionHint: 'At 100% the station collapses and the richest wins.',
+    infectionHint: 'At 100% the station collapses and the richest of the free wins.',
   },
   header: { language: 'Language', savedAt: time => `saved at ${time}`, menu: 'Game menu', rules: 'Rules' },
   setup: {
@@ -113,7 +113,7 @@ const en: RentTexts = {
     length: 'How long',
     lengths: { short: '20 rounds', long: '40 rounds', collapse: 'to the collapse' },
     lengthHints: {
-      short: 'A short game. The richest wins at the end.',
+      short: 'A short game. The richest of the free wins at the end.',
       long: 'Enough time to build a citadel and to lose it.',
       collapse: 'Until the station falls or one player is left free. It takes a while.',
     },
@@ -151,12 +151,16 @@ const en: RentTexts = {
     pawn: price => `Pawn for ${price}`, redeem: price => `Redeem for ${price}`, infect: 'Infect the sector: a capsule',
     buyout: (owner, price) => `End the alimony to ${mid(owner)}: ${price}`, ransom: price => `Buy yourself back for ${price}`,
     pay: amount => `Pay ${amount}`, fallCorpse: master => `Become a debtor-corpse of ${mid(master)}`, bankrupt: 'Go bankrupt', end: 'End the turn',
+    named: (square, action) => `${square}: ${action.charAt(0).toLowerCase()}${action.slice(1)}`,
   },
   prompts: {
     roll: 'The dice are yours.', again: 'A double! One more roll.',
     corpse: master => `You are a debtor-corpse. All your income goes to ${mid(master)}.`,
+    corpseRule: ransom => `A corpse cannot win until it buys itself back for ${ransom}.`,
     buy: (square, price, rent) => `${square} has no owner. The price is ${price}, a guest pays ${rent}.`,
     buyShort: missing => `You are ${missing} short. You can pawn something of yours.`,
+    buyWhole: sector => `It completes your sector, ${sector}: the bare squares take double rent and you may build.`,
+    buyRival: (sector, owner) => `The last square of a sector: ${sector}. The others belong to ${mid(owner)}.`,
     buyCorpse: 'Corpses do not buy. The square goes to auction.',
     auction: (square, price) => `Under the hammer: ${square}, normally ${price}.`,
     auctionBid: (bid, leader) => (!leader ? 'No bids yet.' : leader.you ? `Your bid: ${bid}.` : `The bid is ${bid}: ${leader.name}.`),
@@ -171,6 +175,8 @@ const en: RentTexts = {
     court: 'The Inquisition Court. Your guilt is proven, you only choose what to pay with.',
     quarantine: attempt => `Quarantine, attempt ${attempt} of 3. A double lets you out. After the third you pay ${QUARANTINE_BAIL} and leave.`,
     debt: (amount, whom) => (whom ? `You owe ${amount}. The creditor is ${mid(whom)}.` : `You owe the station ${amount}.`),
+    debtEach: (amount, total) => `You owe every opponent ${amount}, ${total} in all.`,
+    debtLast: 'The station is already coming down. The debt first, the reckoning after.',
     debtShort: missing => `You are ${missing} short. Pawn estates, sell modules, plasma or a piece of yourself.`,
     debtLost: 'You cannot raise that much any more, not even in parts.',
     end: 'You may build, pawn, infect. Or let the turn go.',
@@ -214,8 +220,9 @@ const en: RentTexts = {
     lost: who => `${who.name} won. You still owe for the cleaning.`,
     fallen: 'You are bankrupt. They go on dividing without you, but they are dividing you.',
     resigned: 'You gave up. The Inquisition values modesty.',
-    collapse: 'The station collapsed, the richest won.',
-    byRounds: 'The rounds are over, the richest won.',
+    collapse: 'The station collapsed, the richest of the free won.',
+    byRounds: 'The rounds are over, the richest of the free won.',
+    notFree: 'debtor-corpse, out of the running',
     lastFree: 'Only one player is still free.',
     ranking: 'Who is worth how much',
     again: 'Another game',
@@ -227,10 +234,11 @@ const en: RentTexts = {
     sections: [
       { title: 'In short', lines: [
         'Roll the dice, walk round the ring, buy free squares. Whoever stands on your square pays.',
-        'The last free player wins. If the rounds run out or the station collapses, the richest wins: credits, plasma, estates and buildings count.',
+        'The last free player wins. If the rounds run out or the station collapses, the richest of the free wins: credits, plasma, estates and buildings count.',
+        'Four is the best company: in a long game of five or six, the first at the table wins more often than the last.',
       ] },
       { title: 'Three purses', lines: [
-        `Credits: ${DEFAULT_OPTIONS.startCash} at the start, +${DEFAULT_OPTIONS.salary} for every pass of the airlock.`,
+        `Credits: ${DEFAULT_OPTIONS.startCash} at the start, +${DEFAULT_OPTIONS.salary} for every pass of the airlock. Whoever moves later starts richer: +${SEAT_BONUS} for each seat.`,
         `Plasma capsules: ${START_PLASMA} at the start. You need them for a citadel and for infecting. The sicker the station, the dearer they are.`,
         `Flesh: 100% at the start. Every pass of the airlock burns ${RADIATION}%. When the money is gone, ${FLESH_STEP}% of flesh sells for ${FLESH_PRICE} credits.`,
       ] },
@@ -248,10 +256,12 @@ const en: RentTexts = {
       { title: 'Infection', lines: [
         'For a plasma capsule you may infect a whole sector of yours. Guests pay there in flesh, not in credits.',
         'Drain a guest to 0% of flesh, and the guest becomes your debtor-corpse.',
-        `The station sickens by itself: +${INFECTION_PER_ROUND}% a round, +${INFECTION_PER_CARD}% for an Infection card, +${INFECTION_PER_SECTOR}% for an infected sector. At 100% it collapses.`,
+        `The station sickens by itself: +${INFECTION_PER_ROUND}% a round, +${INFECTION_PER_CARD}% for an Infection card, +${INFECTION_PER_SECTOR}% for an infected sector. At 100% it collapses at once; whoever owes at that moment pays first.`,
       ] },
       { title: 'The debtor-corpse', lines: [
-        'If you cannot pay a player, the player takes your purse and you. A corpse walks on, but all its income goes to the master, and it cannot buy.',
+        'If you cannot pay a player, the player takes your credits, your capsules and you. A corpse walks on, but all its income goes to the master, and it cannot buy.',
+        'A corpse cannot win, however much it has saved: only the free count.',
+        'The master is a corpse too? Then whatever the debtors earn stays with the master and goes towards the ransom.',
         `Buying yourself back costs ${RANSOM} credits; you wake up with ${REVIVED_BIO}% of flesh. Fail to pay a second time, and you are out.`,
       ] },
       { title: 'Special squares', lines: [
